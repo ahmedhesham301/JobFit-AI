@@ -94,7 +94,7 @@ JOB DESCRIPTION:
     ]
     generate_content_config = types.GenerateContentConfig(
         thinking_config=types.ThinkingConfig(
-            thinking_level="MINIMAL",
+            thinking_level="LOW",
         ),
         cached_content=cache.get_name(),
         response_mime_type="application/json",
@@ -175,6 +175,7 @@ JOB DESCRIPTION:
                             "ai_ml",
                             "networking",
                             "other",
+                            "non_target",
                         ],
                     ),
                 ),

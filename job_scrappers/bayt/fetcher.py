@@ -1,37 +1,44 @@
 from scrapling.fetchers import Fetcher
 from ..utils import solve_captcha
+from urllib.parse import urlencode
 
-cookies = None
-headers = None
+kwargs = None
+cookies_sat = False
 
 ALLOWED_COOKIES = {"cf_clearance"}
+SECONDS_OLD_GRACE = 60
 
 
-def fetch_jobs_page(title, location, offset):
-    global cookies, headers
-    if not cookies:
-        cookies, headers = solve_captcha(
-            "https://www.bayt.com/en/egypt/", ALLOWED_COOKIES
-        )
+def _get_kwargs():
+    global kwargs, cookies_sat
+    if not cookies_sat:
+        kwargs = solve_captcha("https://www.bayt.com/en/egypt/", ALLOWED_COOKIES)
+        cookies_sat = True
+    return kwargs
 
-    response = Fetcher.get(
-        build_search_url(title, location, offset),
-        impersonate="chrome",
-        cookies=cookies,
-        headers=headers,
+
+def fetch_jobs_page(title, location, seconds_old, offset):
+    return Fetcher.get(
+        build_search_url(title, location, seconds_old, offset), **_get_kwargs()
     )
-    return response
 
 
-def build_search_url(title, location, offset):
-    search_url = f"https://www.bayt.com/en/{location}/jobs/{title.replace(" ", "-")}-jobs/?filters%5bjb_last_modification_date_interval%5d%5b%5d=3&options%5Bsort%5D%5B%5D=d&page={offset}"
-    return search_url
+def build_search_url(title, location, seconds_old, offset):
+    base_url = f"https://www.bayt.com/en/{location}/jobs/{title.replace(' ', '-')}-jobs"
+    params = {
+        "options[sort][]": "d",
+        "page": offset,
+    }
+    if seconds_old <= 86400 + SECONDS_OLD_GRACE:
+        params["filters[jb_last_modification_date_interval][]"] = 3
+    elif seconds_old <= 604800 + SECONDS_OLD_GRACE:
+        params["filters[jb_last_modification_date_interval][]"] = 2
+    elif seconds_old <= 2592000 + SECONDS_OLD_GRACE:
+        params["filters[jb_last_modification_date_interval][]"] = 1
+
+    query_string = urlencode(params)
+    return f"{base_url}/?{query_string}"
 
 
 def fetch_job_page(url):
-    global cookies, headers
-    if not cookies:
-        cookies, headers = solve_captcha(
-            "https://www.bayt.com/en/egypt/", ALLOWED_COOKIES
-        )
-    return Fetcher.get(url, impersonate="chrome", cookies=cookies, headers=headers)
+    return Fetcher.get(url, **_get_kwargs())

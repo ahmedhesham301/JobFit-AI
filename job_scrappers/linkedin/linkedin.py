@@ -43,13 +43,15 @@ def scrape_job_details(jobs: pd.DataFrame):
             elif response.status == 429:
                 times_failed += 1
                 sleep_time = random.randrange(300, 900, 1) / 100
-                logging.warning(f"429: details page Sleeping for {sleep_time} seconds")
+                logging.warning(
+                    f"429: details page Sleeping for {sleep_time} seconds linkedin"
+                )
                 time.sleep(sleep_time)
             else:
                 times_failed += 1
                 sleep_time = random.randrange(300, 900, 1) / 100
                 logging.warning(
-                    f"{response.status}: details page Sleeping for {sleep_time} seconds"
+                    f"{response.status}: details page Sleeping for {sleep_time} seconds linkedin"
                 )
                 time.sleep(sleep_time)
     return pd.concat(
@@ -83,7 +85,7 @@ def scrape_jobs(
                 logging.warning(f"Got rate limited {times_failed} times skipping")
                 break
             sleep_time = random.randrange(300, 900, 1) / 100
-            logging.warning(f"429 jobs page Sleeping for {sleep_time} seconds")
+            logging.warning(f"429 jobs page Sleeping for {sleep_time} seconds linkedin")
             time.sleep(sleep_time)
         else:
             logging.critical(f"Got {page.status}")

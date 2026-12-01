@@ -4,14 +4,7 @@ Cairo, Egypt
 
 SUMMARY:
 
-Computer Science graduate and AWS Certified Solutions Architect – Associate with hands-on experience across backend engineering, cloud infrastructure, DevOps, platform engineering, Linux system administration, and infrastructure automation.
-
-Strongest areas include Go, Node.js, Python, Linux, AWS, Kubernetes, Terraform, PostgreSQL, Redis, CI/CD, GitOps, observability, networking, infrastructure automation, and cloud-native systems.
-
-Built REST APIs and distributed backend services, a three-service Go cloud control plane, asynchronous infrastructure workflows with Temporal, Kubernetes platforms, CI/CD and GitOps pipelines, observability systems, VM autoscaling, PostgreSQL provisioning workflows, highly available Redis infrastructure, URL shortening and click-stream analytics systems, and automated job/freelance opportunity analysis pipelines.
-
-Experienced operating and troubleshooting Linux servers, cloud infrastructure, networking, application services, databases, containers, Kubernetes workloads, monitoring systems, and PostgreSQL infrastructure.
-
+Computer Science graduate and AWS Certified Solutions Architect - Associate (SAA-C03) with hands-on experience across Backend Engineering and DevOps. Skilled in building REST APIs, relational/spatial data models, Redis caching, and asynchronous/event-driven pipelines using Go, Node.js/TypeScript, and Python with PostgreSQL, Apache Kafka, Apache Flink, and Temporal. Experienced in provisioning Kubernetes platforms and cloud infrastructure (AWS, Hetzner Cloud) with Terraform and Packer, automating CI/CD and GitOps workflows, and implementing full-stack observability with OpenTelemetry, Prometheus, and Grafana.
 
 EDUCATION:
 Bachelor of Computer Science
@@ -29,118 +22,78 @@ Sep 2025 – Nov 2025
 - Authored end-user CLI documentation covering deployment, configuration, and usage workflows for managed applications.
 - Developed reusable deployment templates to standardize application provisioning and reduce manual deployment steps.
 
-DevOps Intern | Orange Digital Centre
-Jan 2025 – Feb 2025
-- Built a Jenkins CI/CD pipeline to build and publish Docker images, provision AWS infrastructure with Terraform, and deploy containers with Ansible.
-- Provisioned a multi-AZ AWS architecture using Terraform, including public/private subnets, NAT gateways, EC2 web servers, a bastion host, security groups, and an Application Load Balancer.
-- Developed dynamic Ansible inventory from Terraform outputs to automatically discover private EC2 instances and deploy containers through a bastion host without exposing application servers publicly.
+Orange Digital Centre | DevOps Intern                       Jan 2025 - Feb 2025
+- Built and containerized (python:slim) a Python/Flask weather REST API backed by SQLite caching to reduce redundant upstream OpenWeatherMap API calls for repeated city lookups.
+- Engineered a 4-stage Jenkins CI/CD pipeline automating Docker image builds, Docker Hub publishing, Terraform AWS provisioning, and Ansible configuration management.
+- Provisioned a multi-AZ AWS VPC (10.0.0.0/16) via Terraform with public and private subnets, per-AZ NAT Gateways with Elastic IPs, an Application Load Balancer, 3 private EC2 web servers, a Bastion host, and an encrypted S3 state backend with lockfile tracking.
+- Enforced least-privilege security groups isolating private EC2 instances to accept SSH only from the Bastion host and port 5000 traffic exclusively from the ALB, achieving a zero-public-IP security posture.
+- Wrote a custom Python dynamic Ansible inventory script parsing Terraform JSON outputs to configure and deploy containers across private EC2 hosts via Bastion SSH ProxyJump/ProxyCommand, eliminating manual host updates.
 
 
-SKILLS:
+TECHNICAL SKILLS:
 
-Programming:
-Go, JavaScript, Node.js, Python, Bash
+Programming & Backend: Go (Gin, Temporal SDK), JavaScript, TypeScript, Node.js (Express.js), Python (Flask), Bash, SQL, REST APIs, Zod, Distributed Systems, Event-Driven Architecture, Authentication & Session Management (Argon2, bcrypt, Express Session), Google Gemini API (Structured Outputs)
 
-Backend Engineering:
-Gin, Express.js, Flask, REST APIs, Temporal, Authentication, Session Management, Zod
+Databases & Streaming: PostgreSQL, PostGIS, CloudNativePG, Patroni, etcd, SQLite, Redis (HA, Sentinel), Apache Kafka, Apache Flink
 
-Databases & Caching:
-PostgreSQL, SQL, Redis
+Cloud & IaC: AWS (VPC, EC2, ALB, EKS, RDS, S3, S3 Presigned URLs, IAM, AWS Load Balancer Controller, IRSA/eksctl), Hetzner Cloud, Terraform (Remote State & Locking), HashiCorp Packer, Ansible, cloud-init
 
-Messaging & Streaming:
-Apache Kafka
+Containers & Platform: Docker, Docker Compose, Kubernetes, Talos Linux, Helm, Kubernetes Ingress, HPA, cert-manager, Strimzi, Cilium, Kubernetes Gateway API
 
-Cloud:
-AWS, Hetzner Cloud, EC2, S3, VPC, IAM, RDS, EKS, Application Load Balancer
+CI/CD, GitOps & Testing: Git, GitHub Actions, GitLab CI, Jenkins, Argo CD, k6
 
-Infrastructure as Code & Automation:
-Terraform, Packer, Ansible, Bash
+Observability: OpenTelemetry, Prometheus, Grafana, Grafana Alloy, Loki, Mimir, Tempo, Alertmanager, Structured JSON Logging (Winston), node_exporter, PostgreSQL Exporter, KMinion
 
-Containers & Platform Engineering:
-Docker, Docker Compose, Kubernetes, Helm, Talos Linux, Cilium, Kubernetes Gateway API
+Security: HashiCorp Vault, Trivy (SARIF), Snyk (SAST/SCA), SonarQube, SSH Hardening, Fail2ban, TLS/SSL (TLSv1.3)
 
-CI/CD & GitOps:
-GitHub Actions, GitLab CI, Jenkins, Argo CD
+Linux & SysAdmin: Linux (Debian, Ubuntu, Amazon Linux), systemd, journalctl, cron, Users/Groups, File Permissions, Package Management, SSH
 
-Observability:
-OpenTelemetry, Prometheus, Grafana, Grafana Alloy, Loki, Mimir, Tempo, Alertmanager, node_exporter, PostgreSQL Exporter
-
-Linux & System Administration:
-Linux, Debian, Ubuntu, systemd, SSH, users/groups, file permissions, package management, cron, journalctl
-
-Networking:
-TCP/IP, DNS, HTTP/HTTPS, routing, NAT, firewalls, Nginx, HAProxy, tcpdump, Wireshark
-
-Security:
-SSH hardening, Fail2ban, TLS/SSL, IAM, Vault, Trivy, SonarQube, Snyk
-
-Performance & Testing:
-k6
+Networking: TCP/IP, DNS, HTTP/2 & HTTPS, Routing, NAT, Firewalls, Nginx, HAProxy, tcpdump, Wireshark
 
 
 PROJECTS:
 
 
-URL Shortener & Click Stream Analytics Engine
+Hetzner Cloud Control Plane:
 
-- Built a URL shortening and redirection backend using Base62 identifiers, collision handling, and Redis cache-aside caching with a 24-hour TTL, achieving sub-millisecond redirect latency.
-- Developed click-stream analytics with minute-, hour-, and day-level aggregation using PostgreSQL atomic upserts and timestamp truncation.
-- Implemented authentication using Argon2 password hashing, Redis-backed distributed sessions, and Zod request validation.
-- Instrumented database and cache operations with OpenTelemetry, exposed RED metrics through Prometheus, and centralized structured logs using Grafana Alloy and Loki.
-- Provisioned immutable Kubernetes infrastructure with Terraform and Talos Linux using Cilium eBPF networking, Kubernetes Gateway API, Helm, and Horizontal Pod Autoscaling.
-- Designed a highly available Redis layer using Redis Sentinel and HAProxy for failover and traffic distribution.
-- Built CI/CD and GitOps delivery using GitHub Actions and Argo CD with Trivy vulnerability scanning and automated SARIF reporting.
-- Implemented Kubernetes observability using Grafana Alloy, Prometheus, Loki, and Tempo.
-- Validated application performance, throughput, and resilience with k6 load testing.
+Tech: Go, Gin, Temporal, PostgreSQL 18, Packer, Prometheus, Grafana Alloy, Docker, GitHub Actions
+- Architected a modular 3-service Go 1.27 workspace (api-server, control-plane, services-control-plane) with shared domain packages, 29 Gin REST endpoints, PostgreSQL 18 (pgx/v5), and hcloud-go to orchestrate VMs, private networks, firewalls, templates, and autoscaling groups.
+- Implemented asynchronous managed PostgreSQL provisioning workflows with Temporal (15-minute activity timeouts) to inspect Hetzner snapshot labels, invoke HashiCorp Packer only on cache misses (baking Debian 13 images with PostgreSQL 18, Patroni, etcd, and node_exporter), configure firewalls, and provision VMs outside the HTTP request lifecycle.
+- Built a CPU- and memory-driven VM autoscaling engine by programmatically provisioning PromQL alert rules in Grafana (3-minute persistence via Grafana OpenAPI client) to trigger webhook-driven, balanced multi-location scaling within PostgreSQL CHECK-constrained bounds.
+- Exposed dynamic HTTP service-discovery endpoints from PostgreSQL across control-plane services, scraped every 30s by Grafana Alloy and remote-written to Prometheus v3 to monitor node_exporter targets without manual config updates.
+- Automated 4 GitHub Actions pipelines (3 path-filtered multi-stage Docker builds bundling Packer + hcloud plugin, plus scheduled Snyk SAST/SCA) with Trivy CRITICAL/HIGH SARIF uploads, alongside a 12-container local Docker Compose stack.
 
+Cloud-Native URL Shortener & Click-Stream Analytics Platform:
 
-Hetzner Cloud Control Plane
+Tech: Node.js, Express 5, PostgreSQL, Redis, Kafka, Flink, OpenTelemetry, Terraform, Talos Linux, Kubernetes, Helm, Argo CD
+- Built a RESTful Express 5 URL shortener and HTTP 302 redirection service using Base62 encoding over cryptographic random integers, PostgreSQL unique-constraint retries (up to 3 attempts), Argon2 hashing, Zod validation, Redis-backed sessions (30-day TTL), and Redis cache-aside lookups (24-hour TTL).
+- Decoupled click analytics from the request path by publishing redirect events via KafkaJS to Apache Kafka and processing them with a stateful Apache Flink 2.3 SQL streaming job (5s event-time watermarks, 30s checkpoints) aggregating 1-minute, 1-hour, and 1-day tumbling windows into idempotent PostgreSQL upserts (1,000-row / 1-second JDBC batch flushes).
+- Provisioned an immutable Talos Linux Kubernetes cluster on Hetzner Cloud via Terraform (10.0.0.0/16 private networking, firewall rules, cert-manager) and packaged an 8-chart umbrella Helm deployment synced via Argo CD automated self-healing GitOps.
+- Deployed stateful Kubernetes operators—CloudNativePG, Strimzi Kafka (KRaft), Apache Flink Operator, and Redis HA (Sentinel/HAProxy)—alongside backend Horizontal Pod Autoscaling (1-12 pods at 80% CPU).
+- Implemented full-stack observability using OpenTelemetry auto-instrumentation and custom spans, Prometheus RED metrics (/metrics), Winston JSON logging, KMinion Kafka metrics, and Grafana Alloy shipping to Prometheus, Loki, and Tempo (10% trace sampling) with custom Grafana dashboards.
+- Authored 3 k6 load-testing scripts (auth, URL creation, 30-minute redirect benchmarks) and configured path-filtered GitHub Actions CI with Trivy CRITICAL/HIGH SARIF scanning.
 
-- Built a cloud control plane composed of three Go services using Gin REST APIs and PostgreSQL for managing VMs, networks, firewalls, templates, autoscaling groups, and managed services.
-- Implemented CPU- and memory-triggered VM autoscaling using Prometheus metrics, Grafana webhooks, and Hetzner Cloud APIs with configurable capacity bounds, scaling thresholds, and alert persistence to filter transient threshold breaches.
-- Implemented multi-datacenter VM placement for scale-up and scale-down operations.
-- Developed asynchronous PostgreSQL provisioning workflows using Temporal and Packer, coordinating image discovery, conditional image builds, firewall configuration, VM deployment, and metadata persistence outside the HTTP request lifecycle.
-- Provisioned and administered Debian-based PostgreSQL servers on Hetzner Cloud with private networking, firewalls, and SSH access.
-- Automated repeatable server provisioning and PostgreSQL machine-image creation using Terraform, Go, and Packer.
-- Built reusable PostgreSQL machine images with configuration-based snapshot discovery to avoid unnecessary rebuilds and support safe image reuse.
-- Automated monitoring target discovery through database-backed HTTP endpoints consumed by Grafana Alloy and Prometheus.
-- Integrated node_exporter and PostgreSQL Exporter with Grafana Alloy and Prometheus for centralized host and database monitoring.
-- Exposed VM and managed-service inventories with resource metadata labels for monitoring and service discovery.
-- Evaluated pgBackRest, WAL-G, and Barman for PostgreSQL backup and recovery.
-- Built a Patroni and etcd lab to explore PostgreSQL high availability, leader election, replication, and failover.
+3akarati - Cloud-Native Real Estate Platform (Graduation Project):
 
-Freelance Ops
+Tech: Node.js, TypeScript, Express.js, Python (Flask), PostgreSQL/PostGIS, Redis, AWS (EKS, RDS, S3, VPC), Terraform, Docker, GitHub Actions
+- Owned cloud infrastructure and DevOps engineering (160 of 321 repository commits) for a 5-person capstone team, provisioning a 3-AZ AWS VPC (9 subnets), Amazon EKS 1.35 (1-6 t3.small nodes), Multi-AZ RDS PostgreSQL 18 (IAM DB auth + TLS CA verification), and S3 (bucket policies/CORS) via Terraform.
+- Replaced managed AWS NAT Gateways with a Terraform-managed fck-nat EC2 NAT and bastion instance to reduce monthly VPC networking costs while maintaining private-subnet outbound access and SSH administration.
+- Configured Kubernetes Deployments, ConfigMaps, AWS Load Balancer Controller v3.3.0 Ingress (eksctl IAM service accounts via Helm), and HPAs (3-12 replicas at 80% CPU), alongside a local Docker Compose stack (PostGIS, Redis Stack, RustFS S3 emulation, Node.js API, and Flask ML price-prediction wrapper).
+- Designed the PostgreSQL/PostGIS schema (GIST spatial indexes, citext locations, ENUMs, 27 seeded governorates/districts) and implemented property CRUD, multi-filter search with pagination, Redis session authentication, and Zod request validation.
+- Engineered a direct-to-cloud S3 presigned PUT upload pipeline (UUIDv7 object keys, AWS SDK v3) verifying uploads via HeadObject before publishing listings and supporting 360-degree virtual tour ZIP archives.
+- Built a TypeScript Google Gemini AI search assistant translating natural-language queries into structured JSON search filters, wrote an 8-thread Python/Faker script generating 10,000 listings and presigned media, and built 3 path-filtered GitHub Actions CI pipelines (backend, ML, client) with Docker Hub pushes and Trivy CRITICAL/HIGH SARIF scanning.
 
-- Built an asynchronous Python/Flask pipeline that aggregates and scores freelance opportunities from multiple platforms against candidate CVs.
-- Developed a fault-tolerant extraction pipeline for dynamic listings with deduplication and automatic retry handling.
-- Integrated Gemini using schema-constrained responses and a rule-based scoring rubric to generate structured candidate/job fit assessments.
-- Designed a normalized PostgreSQL schema using psycopg3 connection pooling, PostgreSQL array fields, and parameterized filtering.
-- Added exponential-backoff retry handling for API rate limits and remote service failures.
-- Containerized the local database stack using Docker Compose.
+JobFit-AI:
 
-
-3akarati – Cloud-Native Real Estate Platform
-
-- Designed and provisioned a multi-tier AWS architecture with Terraform including VPC networking, public/private subnets, NAT, security groups, Application Load Balancer, EKS, RDS, and S3.
-- Containerized application services with Docker and deployed them to Kubernetes using Deployments, Services, ConfigMaps, and Horizontal Pod Autoscaling.
-- Integrated PostgreSQL, Redis, and S3 for persistent storage, caching, and object storage.
-- Automated EKS infrastructure and cluster configuration using Terraform and shell scripts for repeatable environment deployments.
-- Operated Docker and Kubernetes workloads and managed PostgreSQL on Amazon RDS and Redis-backed application services.
-- Implemented monitoring with Prometheus, Grafana, and OpenTelemetry.
-- Troubleshot connectivity between applications, databases, AWS infrastructure, and Kubernetes workloads.
-
-
-Linux PostgreSQL Infrastructure
-
-- Provisioned and administered Debian-based PostgreSQL servers on Hetzner Cloud, configuring private networking, firewalls, and SSH access.
-- Automated repeatable server provisioning and PostgreSQL machine-image creation using Terraform, Go, and Packer.
-- Integrated node_exporter and PostgreSQL Exporter with Grafana Alloy and Prometheus to centralize host and database monitoring.
-- Evaluated pgBackRest, WAL-G, and Barman for PostgreSQL backup and recovery.
-- Built a Patroni and etcd lab to explore PostgreSQL high availability, leader election, and failover.
-
+Tech: Python, SQLite, Gemini API, Docker, GitHub Actions
+- Built a concurrent Python data pipeline (ThreadPoolExecutor) scraping 4 job platforms (LinkedIn, Wuzzuf, Bayt, Himalayas) with per-site SQLite cooldown scheduling and URL deduplication, processing hundreds of jobs per run.
+- Cut LLM API costs by 80% and reduced redundant scraping through multi-stage deterministic filters (50+ regex eligibility rules, English/Arabic NLP language detection via lingua) and SHA-256 content-hash caching across 5 normalized SQLite tables.
+- Integrated Google Gemini structured JSON outputs with a thread-safe shared context cache (JobEvaluatorCache, 60-second TTL) and chunked parallel evaluation (5 chunks) with retry/backoff handling for HTTP 429 and 503 responses.
+- Automated ranked multipart HTML/plain-text digest email alerts via SMTP TLS and shipped containerized builds (python:3.12-slim + Patchright) via Docker and GitHub Actions CI.
 
 PRIMARY TARGET ROLES:
 
+- Software Engineer
 - Backend Engineer
 - Go Backend Engineer
 - DevOps Engineer
@@ -152,12 +105,9 @@ PRIMARY TARGET ROLES:
 
 KNOWN FACTS ABOUT AHMED:
 
-- Ahmed has a Bachelor's degree in Computer Science.
-- Ahmed is based in Egypt.
-- Ahmed speaks Arabic and English.
-- Ahmed is AWS Certified Solutions Architect – Associate.
-- Ahmed does not have several years of full-time professional engineering experience.
-- Relevant internships and trainee experience count as professional evidence.
-- Relevant substantial projects count as technical evidence.
-- Projects must never be represented as several years of full-time employment.
-- Project experience may be used as evidence of hands-on experience with technologies, architectures, tools, and engineering concepts.
+- Ahmed holds a Bachelor's degree in Computer Science (graduated June 2026).
+- Ahmed is based in Greater Cairo, Egypt.
+- Languages: Arabic (Native), English (Upper-Intermediate / Professional Working Proficiency, B2).
+- Certification: AWS Certified Solutions Architect – Associate (SAA-C03).
+- Professional experience duration: 5 months total across one DevOps traineeship (3 months) and one DevOps internship (2 months), supported by 4 substantial hands-on engineering projects.
+- Work setup & relocation: Open to full-time remote roles (worldwide or regional), hybrid or onsite roles in Greater Cairo / Egypt, and relocating abroad (e.g., UAE, Saudi Arabia, Europe).

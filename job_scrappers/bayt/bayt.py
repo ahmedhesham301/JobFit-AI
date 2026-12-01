@@ -1,6 +1,6 @@
 import pandas as pd
 from ..data import create_df
-from .fetcher import fetch_jobs_page, fetch_job_page
+from . import fetcher
 from .parser import parse_job_cards, parse_job_details
 import time
 import random
@@ -21,7 +21,7 @@ def scrape_job_details(jobs: pd.DataFrame):
     ].copy()
 
     for job in jobs_without_description.itertuples():
-        # skip non linkedin jobs for safety
+        # skip non bayt jobs for safety
         if job.site != "bayt":
             logging.error(
                 "bayt scrape_job_details function got called on a non bayt job"
@@ -30,7 +30,7 @@ def scrape_job_details(jobs: pd.DataFrame):
 
         times_failed = 0
         while times_failed < 10:
-            response = fetch_job_page(job.job_url)
+            response = fetcher.fetch_job_page(job.job_url)
             if response.status == 200:
                 details = parse_job_details(response)
                 jobs_without_description.loc[job.Index, list(details.keys())] = list(
@@ -40,16 +40,20 @@ def scrape_job_details(jobs: pd.DataFrame):
                 break
             elif response.status == 404:
                 break
-            elif response.status == 429:
+            elif response.status in [403, 429, 500, 502, 503, 504]:
+                if response.status == 403:
+                    fetcher.cookies_sat = False
                 times_failed += 1
-                sleep_time = random.randrange(300, 900, 1) / 100
-                logging.warning(f"429: details page Sleeping for {sleep_time} seconds")
+                sleep_time = get_sleep_duration(response.status)
+                logging.warning(
+                    f"{response.status}: details page Sleeping for {sleep_time} seconds bayt"
+                )
                 time.sleep(sleep_time)
             else:
                 times_failed += 1
                 sleep_time = random.randrange(300, 900, 1) / 100
                 logging.warning(
-                    f"{response.status}: details page Sleeping for {sleep_time} seconds"
+                    f"{response.status}: details page Sleeping for {sleep_time} seconds bayt"
                 )
                 time.sleep(sleep_time)
     return pd.concat(
@@ -57,13 +61,15 @@ def scrape_job_details(jobs: pd.DataFrame):
     )
 
 
-def scrape_jobs(title: str, location: str, fetch_details: bool = True) -> pd.DataFrame:
+def scrape_jobs(
+    title: str, location: str, seconds_old: int, fetch_details: bool = True
+) -> pd.DataFrame:
     all_jobs_df = create_df()
     times_failed = 0
     offset = 1
 
     while True:
-        page = fetch_jobs_page(title, location, offset)
+        page = fetcher.fetch_jobs_page(title, location, seconds_old, offset)
         if page.status in [200]:
             page_jobs_df = parse_job_cards(page)
             all_jobs_df = pd.concat([all_jobs_df, page_jobs_df], ignore_index=True)
@@ -71,20 +77,24 @@ def scrape_jobs(title: str, location: str, fetch_details: bool = True) -> pd.Dat
                 break
             offset += 1
             times_failed = 0
-        elif page.status == 400:
+        elif page.status in [400, 404]:
             break
-        elif page.status == 404:
-            break
-        elif page.status == 429:
+        elif page.status in [403, 429, 500, 502, 503, 504]:
             times_failed += 1
-            if times_failed > 10:
-                logging.warning(f"Got rate limited {times_failed} times skipping")
+            if times_failed >= 10:
+                logging.warning(
+                    f"{page.status}: jobs page failed {times_failed} times, skipping bayt"
+                )
                 break
-            sleep_time = random.randrange(300, 900, 1) / 100
-            logging.warning(f"429 jobs page Sleeping for {sleep_time} seconds")
+            if page.status == 403:
+                fetcher.cookies_sat = False
+            sleep_time = get_sleep_duration(page.status)
+            logging.warning(
+                f"{page.status}: jobs page Sleeping for {sleep_time} seconds bayt"
+            )
             time.sleep(sleep_time)
         else:
-            logging.critical(f"Got {page.status}")
+            logging.critical(f"Got {page.status} bayt")
             break
 
     if not fetch_details:
@@ -92,3 +102,9 @@ def scrape_jobs(title: str, location: str, fetch_details: bool = True) -> pd.Dat
 
     jobs_with_descriptions = scrape_job_details(all_jobs_df)
     return jobs_with_descriptions
+
+
+def get_sleep_duration(status_code: int):
+    if status_code == 429:
+        return random.randrange(300, 900, 1) / 100
+    return random.randrange(100, 200, 1) / 100

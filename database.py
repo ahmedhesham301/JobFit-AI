@@ -10,8 +10,8 @@ from utils import hash_text
 
 data_path = os.getenv("data_path") or "data.db"
 # Bump these when changing the evaluation instructions or profile interpretation.
-PROMPT_VERSION = 4
-CANDIDATE_PROFILE_VERSION = 1
+PROMPT_VERSION = 7
+CANDIDATE_PROFILE_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scrape_runs (
@@ -515,6 +515,11 @@ def insert_evaluation(evaluation_hash, description_id, evaluation):
             isinstance(item, str) for item in evaluation[field]
         ):
             raise ValueError(f"{field} must be an array of strings")
+    remote_scope = (
+        "not_applicable"
+        if evaluation["work_arrangement"] != "remote"
+        else evaluation["remote_scope"]
+    )
     fields = [
         "evaluation_hash",
         "description_id",
@@ -540,7 +545,7 @@ def insert_evaluation(evaluation_hash, description_id, evaluation):
         evaluation["what_is_missing"],
         evaluation["percentage"],
         evaluation["work_arrangement"],
-        evaluation["remote_scope"],
+        remote_scope,
         evaluation["seniority"],
         *(json.dumps(evaluation[field], ensure_ascii=False) for field in JSON_FIELDS),
         evaluation["minimum_experience_years"],

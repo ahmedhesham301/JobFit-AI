@@ -57,25 +57,36 @@ def main():
 
     scraper_tasks = []
 
+    hours_old = 2
     if ENABLE_LINKEDIN:
         previous_linkedin_scrape = database.get_last_website_scrape("linkedin")
         if database.start_website_scrape("linkedin", minutes=10):
             linkedin_scrape_from = utils.get_scrape_from(
-                previous_linkedin_scrape, timedelta(hours=2)
+                previous_linkedin_scrape, timedelta(hours=hours_old)
             )
             scraper_tasks.append((scrape_linkedin, (jobs, linkedin_scrape_from)))
 
-    if ENABLE_WUZZUF and database.start_website_scrape("wuzzuf", hours=2):
-        scraper_tasks.append((scrape_wuzzuf, (jobs,)))
+    if ENABLE_WUZZUF:
+        previous_wuzzuf_scrape = database.get_last_website_scrape("wuzzuf")
+        if database.start_website_scrape("wuzzuf", hours=2):
+            wuzzuf_scrape_from = utils.get_scrape_from(
+                previous_wuzzuf_scrape, timedelta(hours=hours_old)
+            )
+            scraper_tasks.append((scrape_wuzzuf, (jobs, wuzzuf_scrape_from)))
 
-    if ENABLE_BAYT and database.start_website_scrape("bayt", hours=2):
-        scraper_tasks.append((scrape_bayt, (jobs,)))
+    if ENABLE_BAYT:
+        previous_bayt_scrape = database.get_last_website_scrape("bayt")
+        if database.start_website_scrape("bayt", hours=2):
+            bayt_scrape_from = utils.get_scrape_from(
+                previous_bayt_scrape, timedelta(hours=hours_old)
+            )
+            scraper_tasks.append((scrape_bayt, (jobs, bayt_scrape_from)))
 
     if ENABLE_HIMALAYAS:
         previous_himalayas_scrape = database.get_last_website_scrape("himalayas")
         if database.start_website_scrape("himalayas", hours=2):
             himalayas_scrape_from = utils.get_scrape_from(
-                previous_himalayas_scrape, timedelta(hours=2)
+                previous_himalayas_scrape, timedelta(hours=hours_old)
             )
             scraper_tasks.append((scrape_himalayas, (jobs, himalayas_scrape_from)))
 

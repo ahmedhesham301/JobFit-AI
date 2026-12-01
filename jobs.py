@@ -36,20 +36,27 @@ def scrape_himalayas(jobs, scrape_from):
     return jobs_without_description
 
 
-def scrape_wuzzuf(jobs):
+def scrape_wuzzuf(jobs, scrape_from):
     jobs_without_description = create_df()
+    seconds_old = utils.get_seconds_old(scrape_from)
     for job in jobs:
-        df = job_scrappers.wuzzuf.scrape_jobs(job["role"], job["country"], False)
+        location = COUNTRY_MAP.get(job["country"].lower(), {}).get(
+            "wuzzuf", job["country"]
+        )
+        df = job_scrappers.wuzzuf.scrape_jobs(job["role"], location, seconds_old, False)
         jobs_without_description = pd.concat(
             [jobs_without_description, df], ignore_index=True
         )
     return jobs_without_description
 
 
-def scrape_bayt(jobs):
+def scrape_bayt(jobs, scrape_from):
     jobs_without_description = create_df()
+    seconds_old = utils.get_seconds_old(scrape_from)
     for job in jobs:
-        df = job_scrappers.bayt.scrape_jobs(job["role"], job["country"], False)
+        df = job_scrappers.bayt.scrape_jobs(
+            job["role"], job["country"], seconds_old, False
+        )
         jobs_without_description = pd.concat(
             [jobs_without_description, df], ignore_index=True
         )

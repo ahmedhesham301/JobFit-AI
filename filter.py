@@ -73,8 +73,11 @@ def is_location_accepted(
     # Remote jobs can pass without an explicit AI location restriction.
     if work_arrangement == "remote" and not ai_locations:
         return True
-    # # Allow worldwide remote jobs regardless of any company HQ / office locations mentioned
-    if work_arrangement == "remote" and remote_scope.lower() in allowed_locations:
+    # Allow worldwide remote jobs regardless of any company HQ / office locations mentioned
+    if (
+        work_arrangement == "remote"
+        and (remote_scope or "").lower() in allowed_locations
+    ):
         return True
     # Otherwise, missing location evidence must be absent from both sources.
     if not scrape_location and not ai_locations:
@@ -165,6 +168,7 @@ def filter_jobs(jobs, system_instruction, cv, cache):
 
         if (
             saved_info is not None
+            # and "non_target" not in saved_info["role_families"]
             and saved_info["percentage"] >= 60
             and not saved_info["hard_blockers"]
             and not (
