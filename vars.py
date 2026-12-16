@@ -37,22 +37,22 @@ description_blockers = [
     r"\bu\.?s\.? citizenship required\b",
     r"\bmust be (?:a )?u\.?s\.? citizen\b",
     r"\bmust have (?:u\.?s\.?|united states) citizenship\b",
-    # Visa sponsorship
-    r"\b(?:will|does|do) not sponsor\b",
-    r"\bunable to sponsor\b",
-    r"\bno visa sponsorship\b",
-    r"\bvisa sponsorship is not available\b",
-    r"\bnot eligible for visa sponsorship\b",
-    r"\bsponsorship is not available\b",
-    r"\bwithout (?:the )?need for (?:visa )?sponsorship\b",
-    r"\bu\.?s\.? citizenship is required\b",
-    r"\bno sponsorship (?:can|will) be provided\b",
-    r"\bvisa sponsor(?:ship)? is not available\b",
-    r"\bnot eligible for (?:visa|immigration) sponsorship\b",
-    r"\bwithout (?:current or future )?(?:visa )?sponsorship\b",
-    r"\bwe (?:cannot|can't|do not|don't) provide (?:visa )?sponsorship\b",
-    r"\bwe (?:cannot|can't|do not|don't) sponsor\b",
-    r"\b(?:company|employer) does not sponsor\b",
+    # # Visa sponsorship
+    # r"\b(?:will|does|do) not sponsor\b",
+    # r"\bunable to sponsor\b",
+    # r"\bno visa sponsorship\b",
+    # r"\bvisa sponsorship is not available\b",
+    # r"\bnot eligible for visa sponsorship\b",
+    # r"\bsponsorship is not available\b",
+    # r"\bwithout (?:the )?need for (?:visa )?sponsorship\b",
+    # r"\bu\.?s\.? citizenship is required\b",
+    # r"\bno sponsorship (?:can|will) be provided\b",
+    # r"\bvisa sponsor(?:ship)? is not available\b",
+    # r"\bnot eligible for (?:visa|immigration) sponsorship\b",
+    # r"\bwithout (?:current or future )?(?:visa )?sponsorship\b",
+    # r"\bwe (?:cannot|can't|do not|don't) provide (?:visa )?sponsorship\b",
+    # r"\bwe (?:cannot|can't|do not|don't) sponsor\b",
+    # r"\b(?:company|employer) does not sponsor\b",
     # Security clearance requirements
     # Security clearance requirements
     r"\b(?:active|required|must have|must possess)\b.{0,100}?\bsecurity clearance\b",
@@ -109,53 +109,53 @@ description_blockers = [
     r"\benrolled student\b",
     r"\bregistered student\b",
     r"\bactive student status\b",
-    # Existing local work authorization required
-    r"\b(?:existing|current)\s+work authori[sz]ation for "
-    r"(?:germany|the eu|eu|european union|dach)\b",
-    r"\bwork authori[sz]ation for "
-    r"(?:germany|the eu|eu|european union|dach)"
-    r"\s+(?:is\s+)?required\b",
-    r"\b(?:valid|unrestricted|valid,\s*unrestricted)\s+work permit for "
-    r"(?:germany|the eu|eu|european union|dach)"
-    r"\s+(?:is\s+)?required\b",
-    r"\bonly consider candidates who have a valid,?\s+unrestricted "
-    r"work permit for (?:the )?(?:eu|european union)\b",
-    r"\b(?:must|need to|required to)\b.{0,25}"
-    r"\b(?:already\s+)?(?:have|hold|possess)\b.{0,30}"
-    r"\b(?:valid\s+)?(?:work permit|work authori[sz]ation|right to work)\b",
-    r"\balready legally authori[sz]ed to work in\b",
-    r"\bvalid authori[sz]ation to live and work in "
-    r"(?:germany|the eu|eu|european union)\b",
-    r"\barbeitserlaubnis für "
-    r"(?:deutschland|die dach-region|dach)\b.{0,25}\berforderlich\b",
-    r"\bgültige arbeitserlaubnis\b.{0,60}" r"\b(?:liegt|liegen)\b.{0,20}\bvor\b",
-    r"\bdeutsch(?:kenntnisse)?\s+in\s+wort\s+und\s+schrift\b",
-    r"\bdeutsch\s+und\s+englisch\s+(?:sehr\s+)?gut\s+in\s+wort\s+und\s+schrift\b",
-    r"\b(?:beherrsch\w*|kommunizier\w*)\s+(?:sicher\s+)?(?:auf\s+)?deutsch\b",
-    r"\bsichere\s+kommunikation\s+auf\s+deutsch\b",
-    # Nationality restrictions
-    r"\bonly\s+(?:saudi|emirati|uae)\s+nationals?\b",
-    r"\b(?:saudi|emirati|uae)\s+nationals?\s+only\b",
-    r"\b(?:saudi|emirati|uae)\s+national(?:ity)?" r"\s+(?:is\s+)?required\b",
-    r"\b(?:open|available)\s+(?:only\s+)?to\s+" r"(?:saudi|emirati|uae)\s+nationals?\b",
-    r"\bonly\s+(?:for\s+)?local\s+" r"(?:uae|saudi|emirati)?\s*nationals?\b",
-    r"\bfamily[- ]book\b.{0,30}\brequired\b",
-    r"\b(?:must be (?:a )?)?national of an eu member state\b",
-    r"\beu nationals?\s+only\b",
-    r"\bunable to offer (?:visa )?sponsorship\b",
-    r"\bwe(?:'re| are) not able to provide (?:visa )?sponsorship\b",
-    r"\b(?:the company|company|employer) "
-    r"(?:is|are) not able to provide (?:visa )?sponsorship\b",
-    r"\bdoes not (?:currently )?have a sponsorship licen[cs]e\b",
-    r"\bwithout (?:company|employer) sponsorship\b",
-    r"\bfamily\s*/\s*university sponsorship is a must\b",
-    r"\beu\s+citizenship\s+(?:is\s+)?required\b",
-    r"\bEU work eligibility required\b",
-    #
-    r"\b(?:gute|sehr\s+gute)\s+deutschkenntnisse\b",
-    r"\bdeutsch\s*\(\s*(?:b2|c1|c2)[- ]?niveau\s*\)",
-    r"\bdeutsch\s+(?:mind\.?|mindestens)\s+verhandlungssicher\b",
-    r"\bkommunizier\w*\s+verhandlungssicher\s+auf\s+deutsch\b",
+    # # Existing local work authorization required
+    # r"\b(?:existing|current)\s+work authori[sz]ation for "
+    # r"(?:germany|the eu|eu|european union|dach)\b",
+    # r"\bwork authori[sz]ation for "
+    # r"(?:germany|the eu|eu|european union|dach)"
+    # r"\s+(?:is\s+)?required\b",
+    # r"\b(?:valid|unrestricted|valid,\s*unrestricted)\s+work permit for "
+    # r"(?:germany|the eu|eu|european union|dach)"
+    # r"\s+(?:is\s+)?required\b",
+    # r"\bonly consider candidates who have a valid,?\s+unrestricted "
+    # r"work permit for (?:the )?(?:eu|european union)\b",
+    # r"\b(?:must|need to|required to)\b.{0,25}"
+    # r"\b(?:already\s+)?(?:have|hold|possess)\b.{0,30}"
+    # r"\b(?:valid\s+)?(?:work permit|work authori[sz]ation|right to work)\b",
+    # r"\balready legally authori[sz]ed to work in\b",
+    # r"\bvalid authori[sz]ation to live and work in "
+    # r"(?:germany|the eu|eu|european union)\b",
+    # r"\barbeitserlaubnis für "
+    # r"(?:deutschland|die dach-region|dach)\b.{0,25}\berforderlich\b",
+    # r"\bgültige arbeitserlaubnis\b.{0,60}" r"\b(?:liegt|liegen)\b.{0,20}\bvor\b",
+    # r"\bdeutsch(?:kenntnisse)?\s+in\s+wort\s+und\s+schrift\b",
+    # r"\bdeutsch\s+und\s+englisch\s+(?:sehr\s+)?gut\s+in\s+wort\s+und\s+schrift\b",
+    # r"\b(?:beherrsch\w*|kommunizier\w*)\s+(?:sicher\s+)?(?:auf\s+)?deutsch\b",
+    # r"\bsichere\s+kommunikation\s+auf\s+deutsch\b",
+    # # Nationality restrictions
+    # r"\bonly\s+(?:saudi|emirati|uae)\s+nationals?\b",
+    # r"\b(?:saudi|emirati|uae)\s+nationals?\s+only\b",
+    # r"\b(?:saudi|emirati|uae)\s+national(?:ity)?" r"\s+(?:is\s+)?required\b",
+    # r"\b(?:open|available)\s+(?:only\s+)?to\s+" r"(?:saudi|emirati|uae)\s+nationals?\b",
+    # r"\bonly\s+(?:for\s+)?local\s+" r"(?:uae|saudi|emirati)?\s*nationals?\b",
+    # r"\bfamily[- ]book\b.{0,30}\brequired\b",
+    # r"\b(?:must be (?:a )?)?national of an eu member state\b",
+    # r"\beu nationals?\s+only\b",
+    # r"\bunable to offer (?:visa )?sponsorship\b",
+    # r"\bwe(?:'re| are) not able to provide (?:visa )?sponsorship\b",
+    # r"\b(?:the company|company|employer) "
+    # r"(?:is|are) not able to provide (?:visa )?sponsorship\b",
+    # r"\bdoes not (?:currently )?have a sponsorship licen[cs]e\b",
+    # r"\bwithout (?:company|employer) sponsorship\b",
+    # r"\bfamily\s*/\s*university sponsorship is a must\b",
+    # r"\beu\s+citizenship\s+(?:is\s+)?required\b",
+    # r"\bEU work eligibility required\b",
+    # #
+    # r"\b(?:gute|sehr\s+gute)\s+deutschkenntnisse\b",
+    # r"\bdeutsch\s*\(\s*(?:b2|c1|c2)[- ]?niveau\s*\)",
+    # r"\bdeutsch\s+(?:mind\.?|mindestens)\s+verhandlungssicher\b",
+    # r"\bkommunizier\w*\s+verhandlungssicher\s+auf\s+deutsch\b",
 ]
 
 levels_to_skip = [
@@ -178,7 +178,6 @@ levels_to_skip = [
     r"\bservice owner\b",
     r"\bplatform owner\b",
     r"\bsnr\b",
-    r"\barchitect\b",
     r"\bsection head\b",
     r"\bsubject matter expert\b",
     r"\bsme\b",
@@ -207,7 +206,7 @@ unrelated_tech_to_skip = [
     # ml & ai
     r"\bmachine learning engineer(?:ing)?\b",
     r"\bml engineer(?:ing)?\b",
-    r"\bai engineer(?:ing)?\b",
+    r"^(?!.*\b(?:devops|devsecops|sre|platform|infrastructure|cloud|backend|mlops|site reliability)\b).*\bai engineer(?:ing)?\b",
     r"\bArtificial Intelligence Engineer(?:ing)?\b",
     r"\bai researcher\b",
     r"\bmachine learning researcher\b",
@@ -313,7 +312,6 @@ unrelated_non_tech_to_skip = [
     r"\belectrical engineer\b",
     r"\bmechanical engineer\b",
     r"\bstructural engineer\b",
-    r"\bpharmacy\b",
     r"\bpharmacist\b",
     r"\bpharm tech\b",
     r"\bsupply chain\b",
