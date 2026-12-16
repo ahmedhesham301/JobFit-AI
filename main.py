@@ -7,6 +7,7 @@ from jobs import (
     scrape_linkedin,
     scrape_wuzzuf,
     scrape_bayt,
+    scrape_indeed,
     scrape_himalayas,
 )
 from alert import send_email
@@ -41,6 +42,7 @@ ENABLE_LINKEDIN = os.getenv("linkedin", "").lower() == "true"
 ENABLE_HIMALAYAS = os.getenv("himalayas", "").lower() == "true"
 ENABLE_WUZZUF = os.getenv("wuzzuf", "").lower() == "true"
 ENABLE_BAYT = os.getenv("bayt", "").lower() == "true"
+ENABLE_INDEED = os.getenv("indeed", "").lower() == "true"
 
 with open("system_instruction.md", "r") as f:
     SYSTEM_INSTRUCTIONS = f.read()
@@ -81,6 +83,14 @@ def main():
                 previous_bayt_scrape, timedelta(hours=hours_old)
             )
             scraper_tasks.append((scrape_bayt, (jobs, bayt_scrape_from)))
+
+    if ENABLE_INDEED:
+        previous_indeed_scrape = database.get_last_website_scrape("indeed")
+        if database.start_website_scrape("indeed", hours=2):
+            indeed_scrape_from = utils.get_scrape_from(
+                previous_indeed_scrape, timedelta(hours=hours_old)
+            )
+            scraper_tasks.append((scrape_indeed, (jobs, indeed_scrape_from)))
 
     if ENABLE_HIMALAYAS:
         previous_himalayas_scrape = database.get_last_website_scrape("himalayas")

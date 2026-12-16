@@ -5,11 +5,13 @@ def create_df():
     return pd.DataFrame(
         columns=[
             "site",
+            "id",
             "job_url",
             "title",
             "company_name",
             "company_url",
             "location",
+            "is_remote",
             "job_type",
             "job_level",
             "scraped_experience_years",
@@ -33,5 +35,9 @@ COUNTRY_MAP = {
         "bayt": "egypt",
         "gulftalent": "10229362000000",
         "indeed-co": "EG",
+    },
+    "germany": {
+        "indeed-co": "DE",
+        "indeed-language": "de",
     },
 }

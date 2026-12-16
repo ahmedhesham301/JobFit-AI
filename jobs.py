@@ -4,6 +4,7 @@ import utils
 import job_scrappers.linkedin
 import job_scrappers.wuzzuf
 import job_scrappers.bayt
+import job_scrappers.indeed
 from job_scrappers.data import create_df
 import time
 from job_scrappers.data import COUNTRY_MAP
@@ -61,3 +62,21 @@ def scrape_bayt(jobs, scrape_from):
             [jobs_without_description, df], ignore_index=True
         )
     return jobs_without_description
+
+
+def scrape_indeed(jobs, scrape_from):
+    jobs_with_description = create_df()
+    for job in jobs:
+        df = job_scrappers.indeed.scrape_jobs(
+            job["role"],
+            job["country"],
+            utils.get_seconds_old(scrape_from),
+            job.get("is_remote", False),
+            scrape_from=scrape_from,
+        )
+        jobs_with_description = pd.concat(
+            [jobs_with_description, df], ignore_index=True
+        )
+        if df.attrs.get("stop_scraping"):
+            break
+    return jobs_with_description

@@ -197,3 +197,5 @@ jobs = (
     # + Netherlands
     # + Qatar
 )
+
+# jobs = jobs + [{**job, "country": "germany"} for job in egypt]
