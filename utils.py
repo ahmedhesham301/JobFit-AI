@@ -3,6 +3,21 @@ from datetime import datetime, timedelta, timezone
 from math import ceil
 
 
+def job_name(title, company):
+    title = title.strip() if isinstance(title, str) else ""
+    company = company.strip() if isinstance(company, str) else ""
+    return f"{title or 'Untitled job'} — {company or 'Unknown company'}"
+
+
+def website_name(site):
+    site = site.strip() if isinstance(site, str) else ""
+    if not site:
+        return "Unknown website"
+    return {"linkedin": "LinkedIn", "wuzzuf": "WUZZUF"}.get(
+        site.lower(), site.capitalize()
+    )
+
+
 def get_scrape_from(previous_scrape, delta: timedelta):
     if previous_scrape is not None:
         return previous_scrape

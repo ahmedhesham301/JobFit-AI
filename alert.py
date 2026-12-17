@@ -6,6 +6,8 @@ from urllib.parse import urlsplit
 
 from pandas import isna
 
+from utils import job_name, website_name
+
 
 def _display(value, default="Not specified"):
     if isinstance(value, (list, tuple)):
@@ -88,8 +90,9 @@ def send_email(sender, receiver, password, good_fit_jobs, summary=None):
     ]
 
     for job in sorted(good_fit_jobs, key=lambda job: job["percentage"], reverse=True):
-        title = _display(job.get("title"), "Untitled job")
-        heading = f'{title} — {job["percentage"]}% match'
+        name = job_name(job.get("title"), job.get("company_name"))
+        website = website_name(job.get("site"))
+        heading = f'{name} — {website} — {job["percentage"]}% match'
         rows = _job_details(job)
         text_parts.append("\n" + heading)
         html_parts.append(

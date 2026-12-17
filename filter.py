@@ -194,6 +194,8 @@ def filter_jobs(jobs, system_instruction, cv, cache):
                     **saved_info,
                     "location": job.get("location"),
                     "title": job["title"],
+                    "company_name": job.get("company_name"),
+                    "site": job.get("site"),
                     "url": job["job_url"],
                     "why I'm I a good fit": saved_info["why_good_fit"],
                     "what I'm I missing": saved_info["what_is_missing"],
