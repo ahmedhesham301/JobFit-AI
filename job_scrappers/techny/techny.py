@@ -1,4 +1,6 @@
 import pandas as pd
+from curl_cffi import CurlError
+
 from ..data import create_df
 from . import fetcher
 from .parser import parse_job_cards, parse_job_details
@@ -30,7 +32,12 @@ def scrape_job_details(jobs: pd.DataFrame):
 
         times_failed = 0
         while times_failed < 10:
-            response = fetcher.fetch_job_page(job.job_url)
+            try:
+                response = fetcher.fetch_job_page(job.job_url)
+            except CurlError as error:
+                # Scrapling has already exhausted its network retries.
+                logging.warning("Techny details failed for %s: %s", job.job_url, error)
+                break
             if response.status == 200:
                 details = parse_job_details(response)
                 jobs_without_description.loc[job.Index, list(details.keys())] = list(
@@ -68,7 +75,13 @@ def scrape_jobs(
     times_failed = 0
 
     while True:
-        page = fetcher.fetch_jobs_page(title, location, seconds_old)
+        try:
+            page = fetcher.fetch_jobs_page(title, location, seconds_old)
+        except CurlError as error:
+            logging.warning(
+                "Techny search failed for %s in %s: %s", title, location, error
+            )
+            break
         if page.status in [200]:
             all_jobs_df = parse_job_cards(page)
             break

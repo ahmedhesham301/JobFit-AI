@@ -1,11 +1,15 @@
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
+from curl_cffi.requests.exceptions import Timeout
 from scrapling.engines.toolbelt.custom import Response
 
+from job_scrappers.main import scrape_details
 from job_scrappers.techny import scrape_jobs
 from job_scrappers.techny.parser import parse_job_cards
+from jobs import scrape_techny
 
 
 def search_page(html, status=200):
@@ -22,6 +26,47 @@ def search_page(html, status=200):
 
 
 class TechnyTests(unittest.TestCase):
+    @patch("job_scrappers.techny.fetcher.fetch_jobs_page")
+    def test_search_timeout_does_not_stop_other_roles(self, fetch):
+        fetch.side_effect = [
+            Timeout("timed out"),
+            search_page('<main><div class="row"><a class="title" href="/2">QA</a></div></main>'),
+        ]
+        searches = [
+            {"role": "devops", "country": "egypt"},
+            {"role": "qa", "country": "egypt"},
+        ]
+        with self.assertLogs(level="WARNING") as logs:
+            jobs = scrape_techny(searches, datetime.now(timezone.utc))
+        self.assertIn("devops", logs.output[0])
+        self.assertEqual(jobs.title.tolist(), ["QA"])
+
+    @patch("job_scrappers.techny.fetcher.fetch_job_page")
+    def test_detail_timeout_preserves_other_jobs_and_sites(self, fetch):
+        jobs = parse_job_cards(search_page("""
+            <main>
+              <div class="row"><a class="title" href="/1">First</a></div>
+              <div class="row"><a class="title" href="/2">Second</a></div>
+              <div class="row"><a class="title" href="/3">Other</a></div>
+            </main>
+        """))
+        jobs.loc[2, ["site", "description"]] = ["indeed", "Cached"]
+        fetch.side_effect = [
+            Timeout("timed out"),
+            search_page("""
+                <script type="application/ld+json">
+                  {"@type": "JobPosting", "description": "Fetched"}
+                </script>
+            """),
+        ]
+        with self.assertLogs(level="WARNING") as logs:
+            results = scrape_details(jobs).set_index("title")
+        self.assertIn("https://techny.dev/1", logs.output[0])
+        self.assertEqual(fetch.call_count, 2)
+        self.assertTrue(results.description.isna().loc["First"])
+        self.assertEqual(results.loc["Second", "description"], "Fetched")
+        self.assertEqual(results.loc["Other", "description"], "Cached")
+
     def test_company_links_match_search_page(self):
         fixture = Path(__file__).resolve().parents[1] / "job_scrappers/techny/main.html"
         page = search_page(fixture.read_bytes())
