@@ -9,6 +9,7 @@ from jobs import (
     scrape_bayt,
     scrape_indeed,
     scrape_himalayas,
+    scrape_techny,
 )
 from alert import send_email
 from filter import filter_jobs, filter_jobs_by_regex, filter_jobs_by_language
@@ -43,6 +44,7 @@ ENABLE_HIMALAYAS = os.getenv("himalayas", "").lower() == "true"
 ENABLE_WUZZUF = os.getenv("wuzzuf", "").lower() == "true"
 ENABLE_BAYT = os.getenv("bayt", "").lower() == "true"
 ENABLE_INDEED = os.getenv("indeed", "").lower() == "true"
+ENABLE_TECHNY = os.getenv("techny", "").lower() == "true"
 
 with open("system_instruction.md", "r") as f:
     SYSTEM_INSTRUCTIONS = f.read()
@@ -59,7 +61,7 @@ def main():
 
     scraper_tasks = []
 
-    hours_old = 2
+    hours_old = 9999999
     if ENABLE_LINKEDIN:
         previous_linkedin_scrape = database.get_last_website_scrape("linkedin")
         if database.start_website_scrape("linkedin", minutes=10):
@@ -83,6 +85,14 @@ def main():
                 previous_bayt_scrape, timedelta(hours=hours_old)
             )
             scraper_tasks.append((scrape_bayt, (jobs, bayt_scrape_from)))
+
+    if ENABLE_TECHNY:
+        previous_techny_scrape = database.get_last_website_scrape("techny")
+        if database.start_website_scrape("techny", hours=2):
+            techny_scrape_from = utils.get_scrape_from(
+                previous_techny_scrape, timedelta(hours=hours_old)
+            )
+            scraper_tasks.append((scrape_techny, (jobs, techny_scrape_from)))
 
     if ENABLE_INDEED:
         previous_indeed_scrape = database.get_last_website_scrape("indeed")

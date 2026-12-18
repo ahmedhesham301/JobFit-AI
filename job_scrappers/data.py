@@ -24,17 +24,18 @@ def create_df():
             "sent_at",
             "times_sent",
         ]
-    )
+    ).astype({"description": "string"})
 
 
 COUNTRY_MAP = {
-    "worldwide": {"gulftalent": "", "indeed": " "},
+    "worldwide": {"gulftalent": "", "indeed": " ","techny": None},
     "egypt": {
         "linkedin": "egypt",
         "wuzzuf": "Egypt",
         "bayt": "egypt",
         "gulftalent": "10229362000000",
         "indeed-co": "EG",
+        "techny": "egypt"
     },
     "germany": {
         "indeed-co": "DE",

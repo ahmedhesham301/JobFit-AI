@@ -5,6 +5,7 @@ import job_scrappers.linkedin
 import job_scrappers.wuzzuf
 import job_scrappers.bayt
 import job_scrappers.indeed
+import job_scrappers.techny
 from job_scrappers.data import create_df
 import time
 from job_scrappers.data import COUNTRY_MAP
@@ -80,3 +81,15 @@ def scrape_indeed(jobs, scrape_from):
         if df.attrs.get("stop_scraping"):
             break
     return jobs_with_description
+
+
+
+def scrape_techny(jobs, scrape_from):
+    jobs_without_description = create_df()
+    seconds_old = utils.get_seconds_old(scrape_from)
+    for job in jobs:
+        df = job_scrappers.techny.scrape_jobs(job["role"], job["country"], seconds_old, False)
+        jobs_without_description = pd.concat(
+            [jobs_without_description, df], ignore_index=True
+        )
+    return jobs_without_description
