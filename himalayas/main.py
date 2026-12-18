@@ -1,3 +1,4 @@
+import re
 import time
 
 import requests
@@ -6,6 +7,11 @@ import os
 import logging
 
 URL = "https://himalayas.app/jobs/api/search"
+_CREDIT = re.compile(
+    r"(?:<p\b[^>]*>\s*|(?<!\S))originally\s+posted\s+on\s+"
+    r"(?:<a\b[^>]*>\s*himalayas\s*</a>|himalayas)(?:\s*</p>)?\s*$",
+    re.IGNORECASE,
+)
 COLUMNS = [
     "site",
     "title",
@@ -20,7 +26,12 @@ COLUMNS = [
 ]
 
 
-# scrape
+def _remove_credit(description):
+    if not isinstance(description, str):
+        return description
+    return _CREDIT.sub("", description).rstrip()
+
+
 def scrape(jobTitle, seconds_old, country):
     df = pd.DataFrame(columns=COLUMNS)
     epoch_seconds = int(time.time() - seconds_old)
@@ -58,7 +69,7 @@ def scrape(jobTitle, seconds_old, country):
                             "min_amount": job["minSalary"],
                             "max_amount": job["maxSalary"],
                             "job_url": job["applicationLink"],
-                            "description": job["description"],
+                            "description": _remove_credit(job["description"]),
                         }
                     ]
                 )

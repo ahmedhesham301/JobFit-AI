@@ -1,6 +1,17 @@
 import hashlib
+import re
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from math import ceil
+
+from bs4 import BeautifulSoup
+
+
+_SENTENCE_BREAK = re.compile(
+    r"(?i:https?://|www\.)\S+|\b[\w.+-]+@[\w.-]+"
+    r"|((?<=[a-z]{2})[.!?](?=[A-Z][a-z])"
+    r"|(?<=[A-Z]{2})[.!?](?=[A-Z][a-z]{3}))"
+)
 
 
 def job_name(title, company):
@@ -31,12 +42,12 @@ def hash_text(text: str):
 def clean_description(description):
     if not isinstance(description, str):
         return ""
-
-    cleaned = "\n".join(
-        line for line in description.replace("\\", "").splitlines() if line.strip()
-    )
-
-    return " ".join(cleaned.lower().split())
+    text = BeautifulSoup(description, "html.parser").get_text(" ")
+    text = unicodedata.normalize("NFKC", text).replace("\\", "")
+    # Preserve URLs and email addresses while splitting sentences before case folding.
+    text = _SENTENCE_BREAK.sub(lambda m: m[0] + " " if m[1] else m[0], text)
+    text = " ".join(text.casefold().split())
+    return re.sub(r" +([,.;:!?])(?= |$)", r"\1", text)
 
 
 def get_seconds_old(scrape_from):

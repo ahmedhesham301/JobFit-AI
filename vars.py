@@ -71,14 +71,14 @@ description_blockers = [
     r"\b(?:minimum(?: of)?|at least)\s+(?:5|6|7|8|9|10|11|12|13|14|15)\+?\s+years?(?: of)? .*?experience\b",
     r"\b(?:requires?|required|requiring)\s+(?:a )?(?:minimum(?: of)? )?(?:5|6|7|8|9|10|11|12|13|14|15)\+?\s+years?(?: of)? .*?experience\b",
     r"\bmust have\s+(?:at least )?(?:5|6|7|8|9|10|11|12|13|14|15)\+?\s+years?(?: of)? .*?experience\b",
-    r"(?<!or )(?<!\d-)(?<!\d–)(?<!\d—)(?<!\d - )(?<!\d – )(?<!\d — )"
+    r"(?<!\bor )(?<!\d-)(?<!\d–)(?<!\d—)(?<!\d - )(?<!\d – )(?<!\d — )"
     r"\b(?:5|6|7|8|9|10|11|12|13|14|15)"
     r"(?:\s*[-–—]\s*\d+)?\+?\s*(?:years?|yrs?)\s+(?:of\s+)?"
     r"(?:\w+\s+){0,4}experience\b",
-    r"(?<!or )(?<!\d-)(?<!\d–)(?<!\d—)(?<!\d - )(?<!\d – )(?<!\d — )"
+    r"(?<!\bor )(?<!\d-)(?<!\d–)(?<!\d—)(?<!\d - )(?<!\d – )(?<!\d — )"
     r"\bexperience\s*(?::|of)?\s*(?:at least\s+|minimum(?:\s+of)?\s+)?"
     r"(?:5|6|7|8|9|10|11|12|13|14|15)(?:\s*[-–—]\s*\d+)?\+?\s*(?:years?|yrs?)\b",
-    r"(?<!or )(?<!\d-)(?<!\d–)(?<!\d—)(?<!\d - )(?<!\d – )(?<!\d — )"
+    r"(?<!\bor )(?<!\d-)(?<!\d–)(?<!\d—)(?<!\d - )(?<!\d – )(?<!\d — )"
     r"\b(?:5|6|7|8|9|10|11|12|13|14|15)(?:\s*[-–—]\s*\d+)?\+\s*(?:years?|yrs?)\s+in\s+"
     r"(?:software|backend|devops|sre|cloud|platform|system|linux|infrastructure|security|network|engineering)\b",
     r"\b(?:mindestens|min\.?)\s*(?:5|6|7|8|9|10|[1-9]\d)\s+jahre\s+(?:relevante\s+|berufs)?erfahrung\b",
@@ -491,6 +491,7 @@ unrelated_non_tech_to_skip = [
     r"\bfood safety\b",
     r"\butilities operation engineer\b",
     r"\bمدير ادارة الجودة\b",
+    r"\bTravel Analyst\b",
 ]
 
 languages_to_skip = [
