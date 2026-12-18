@@ -4,6 +4,7 @@ from .linkedin.linkedin import scrape_job_details as scrape_linkedin_details
 from .wuzzuf.wuzzuf import scrape_job_details as scrape_wuzzuf_details
 from .bayt.bayt import scrape_job_details as scrape_bayt_details
 from .techny.techny import scrape_job_details as scrape_techny_details
+from .workable import scrape_job_details as scrape_workable_details
 
 
 def scrape_details(jobs: pd.DataFrame):
@@ -11,13 +12,17 @@ def scrape_details(jobs: pd.DataFrame):
     wuzzuf_df = jobs[jobs["site"] == "wuzzuf"]
     bayt_df = jobs[jobs["site"] == "bayt"]
     techny_df = jobs[jobs["site"] == "techny"]
-    other_df = jobs[~jobs["site"].isin(["linkedin", "wuzzuf", "bayt", "techny"])]
+    workable_df = jobs[jobs["site"] == "workable"]
+    other_df = jobs[
+        ~jobs["site"].isin(["linkedin", "wuzzuf", "bayt", "techny", "workable"])
+    ]
 
     tasks = [
         (scrape_linkedin_details, linkedin_df),
         (scrape_wuzzuf_details, wuzzuf_df),
         (scrape_bayt_details, bayt_df),
         (scrape_techny_details, techny_df),
+        (scrape_workable_details, workable_df),
     ]
 
     dfs = [other_df]

@@ -10,6 +10,7 @@ from jobs import (
     scrape_indeed,
     scrape_himalayas,
     scrape_techny,
+    scrape_workable,
 )
 from alert import send_email
 from filter import filter_jobs, filter_jobs_by_regex, filter_jobs_by_language
@@ -45,6 +46,7 @@ ENABLE_WUZZUF = os.getenv("wuzzuf", "").lower() == "true"
 ENABLE_BAYT = os.getenv("bayt", "").lower() == "true"
 ENABLE_INDEED = os.getenv("indeed", "").lower() == "true"
 ENABLE_TECHNY = os.getenv("techny", "").lower() == "true"
+ENABLE_WORKABLE = os.getenv("workable", "").lower() == "true"
 
 with open("system_instruction.md", "r") as f:
     SYSTEM_INSTRUCTIONS = f.read()
@@ -93,6 +95,14 @@ def main():
                 previous_techny_scrape, timedelta(hours=hours_old)
             )
             scraper_tasks.append((scrape_techny, (jobs, techny_scrape_from)))
+
+    if ENABLE_WORKABLE:
+        previous_workable_scrape = database.get_last_website_scrape("workable")
+        if database.start_website_scrape("workable", hours=2):
+            workable_scrape_from = utils.get_scrape_from(
+                previous_workable_scrape, timedelta(hours=hours_old)
+            )
+            scraper_tasks.append((scrape_workable, (jobs, workable_scrape_from)))
 
     if ENABLE_INDEED:
         previous_indeed_scrape = database.get_last_website_scrape("indeed")

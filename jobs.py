@@ -6,6 +6,7 @@ import job_scrappers.wuzzuf
 import job_scrappers.bayt
 import job_scrappers.indeed
 import job_scrappers.techny
+import job_scrappers.workable
 from job_scrappers.data import create_df
 import time
 from job_scrappers.data import COUNTRY_MAP
@@ -82,6 +83,23 @@ def scrape_indeed(jobs, scrape_from):
             break
     return jobs_with_description
 
+
+def scrape_workable(jobs, scrape_from):
+    if not jobs:
+        return create_df()
+    results = [create_df()]
+    with job_scrappers.workable.search_session() as session:
+        for job in jobs:
+            results.append(
+                job_scrappers.workable.scrape_jobs(
+                    job["role"],
+                    job["country"],
+                    utils.get_seconds_old(scrape_from),
+                    fetch_details=False,
+                    session=session,
+                )
+            )
+    return pd.concat(results, ignore_index=True)
 
 
 def scrape_techny(jobs, scrape_from):
