@@ -65,14 +65,32 @@ def scrape_jobs(
     title: str, location: str, seconds_old: int, fetch_details: bool = True
 ) -> pd.DataFrame:
     all_jobs_df = create_df()
+    seen_urls = set()
     times_failed = 0
     offset = 1
 
     while True:
         page = fetcher.fetch_jobs_page(title, location, seconds_old, offset)
-        if page.status in [200]:
+        if page.status == 200:
             page_jobs_df = parse_job_cards(page)
-            all_jobs_df = pd.concat([all_jobs_df, page_jobs_df], ignore_index=True)
+            if page_jobs_df.empty:
+                break
+
+            urls = page_jobs_df["job_url"]
+            new_jobs = page_jobs_df[
+                urls.notna() & ~urls.isin(seen_urls) & ~urls.duplicated()
+            ]
+            if new_jobs.empty:
+                logging.warning(
+                    "Bayt page %d added no new job URLs for %s in %s, stopping",
+                    offset,
+                    title,
+                    location,
+                )
+                break
+            seen_urls.update(new_jobs["job_url"])
+            all_jobs_df = pd.concat([all_jobs_df, new_jobs], ignore_index=True)
+            # Overlap with earlier results does not make a full page the last one.
             if len(page_jobs_df) < 30:
                 break
             offset += 1

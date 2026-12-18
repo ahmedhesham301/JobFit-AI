@@ -42,7 +42,7 @@ def parse_job_cards(page: Response):
         date_el = job.css("span[data-automation-id='job-active-date']").first
         date_posted = date_el.text.strip() if date_el and date_el.text else None
 
-        df.loc[len(df)] = {
+        card = {
             "site": "bayt",
             "job_url": job_url,
             "title": title,
@@ -51,6 +51,7 @@ def parse_job_cards(page: Response):
             "location": location,
             "date_posted": date_posted,
         }
+        df.loc[len(df), list(card)] = list(card.values())
     return df
 
 
