@@ -61,7 +61,7 @@ def main():
 
     scraper_tasks = []
 
-    hours_old = 9999999
+    hours_old = 2
     if ENABLE_LINKEDIN:
         previous_linkedin_scrape = database.get_last_website_scrape("linkedin")
         if database.start_website_scrape("linkedin", minutes=10):
