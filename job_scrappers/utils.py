@@ -1,3 +1,5 @@
+import json
+
 from scrapling.fetchers import StealthyFetcher
 
 
@@ -30,3 +32,18 @@ def solve_captcha(url, allowed_cookies):
     }
 
     return kwargs
+
+
+def iter_json_ld(page):
+    for script in page.css('script[type="application/ld+json"]::text').getall():
+        try:
+            data = json.loads(script)
+        except json.JSONDecodeError:
+            continue
+        nodes = data if isinstance(data, list) else [data]
+        for node in nodes:
+            if isinstance(node, dict):
+                yield node
+                graph = node.get("@graph")
+                if isinstance(graph, list):
+                    yield from (n for n in graph if isinstance(n, dict))

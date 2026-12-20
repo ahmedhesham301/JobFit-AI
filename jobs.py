@@ -7,6 +7,7 @@ import job_scrappers.bayt
 import job_scrappers.indeed
 import job_scrappers.techny
 import job_scrappers.workable
+import job_scrappers.alion
 from job_scrappers.data import create_df
 import time
 from job_scrappers.data import COUNTRY_MAP
@@ -85,20 +86,29 @@ def scrape_indeed(jobs, scrape_from):
 
 
 def scrape_workable(jobs, scrape_from):
+    return _scrape_with_browser(job_scrappers.workable, jobs, scrape_from)
+
+
+def scrape_alion(jobs, scrape_from):
+    return _scrape_with_browser(job_scrappers.alion, jobs, scrape_from)
+
+
+def _scrape_with_browser(scraper, jobs, scrape_from):
     if not jobs:
         return create_df()
     results = [create_df()]
-    with job_scrappers.workable.search_session() as session:
+    with scraper.search_session() as session:
         for job in jobs:
-            results.append(
-                job_scrappers.workable.scrape_jobs(
-                    job["role"],
-                    job["country"],
-                    utils.get_seconds_old(scrape_from),
-                    fetch_details=False,
-                    session=session,
-                )
+            df = scraper.scrape_jobs(
+                job["role"],
+                job["country"],
+                utils.get_seconds_old(scrape_from),
+                fetch_details=False,
+                session=session,
             )
+            results.append(df)
+            if df.attrs.get("stop_scraping"):
+                break
     return pd.concat(results, ignore_index=True)
 
 

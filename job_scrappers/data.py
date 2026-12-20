@@ -28,7 +28,7 @@ def create_df():
 
 
 COUNTRY_MAP = {
-    "worldwide": {"gulftalent": "", "indeed": " ", "techny": None, "workable": None},
+    "worldwide": {"gulftalent": "", "indeed": " ", "techny": None, "workable": None, "alion": None},
     "egypt": {
         "linkedin": "egypt",
         "wuzzuf": "Egypt",
@@ -37,6 +37,7 @@ COUNTRY_MAP = {
         "indeed-co": "EG",
         "techny": "egypt",
         "workable": "Egypt",
+        "alion": "24",
     },
     "germany": {
         "indeed-co": "DE",

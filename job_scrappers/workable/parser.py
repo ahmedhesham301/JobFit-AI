@@ -7,6 +7,7 @@ from scrapling import Selector
 from scrapling.engines.toolbelt.custom import Response
 
 from ..data import create_df
+from ..utils import iter_json_ld
 
 BASE_URL = "https://jobs.workable.com"
 
@@ -28,26 +29,11 @@ def _url(href):
     return url if parts.scheme in ("http", "https") and parts.netloc else None
 
 
-def _json_ld(page):
-    for script in page.css('script[type="application/ld+json"]::text').getall():
-        try:
-            data = json.loads(script)
-        except json.JSONDecodeError:
-            continue
-        nodes = data if isinstance(data, list) else [data]
-        for node in nodes:
-            if isinstance(node, dict):
-                yield node
-                graph = node.get("@graph")
-                if isinstance(graph, list):
-                    yield from (n for n in graph if isinstance(n, dict))
-
-
 def _search_urls(page):
     # Workable's JSON-LD ItemList supplies canonical URLs for the initial batch.
     # Match by path because the rendered list can grow or change order.
     urls = {}
-    for node in _json_ld(page):
+    for node in iter_json_ld(page):
         if node.get("@type") == "ItemList":
             for item in node.get("itemListElement") or []:
                 url = _url(item.get("url")) if isinstance(item, dict) else None
@@ -163,7 +149,7 @@ def parse_job_cards(page: Response):
 
 def parse_job_details(job: Response):
     details = {}
-    for posting in _json_ld(job):
+    for posting in iter_json_ld(job):
         if posting.get("@type") != "JobPosting":
             continue
         if posting.get("datePosted"):

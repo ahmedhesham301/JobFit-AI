@@ -11,6 +11,7 @@ from jobs import (
     scrape_himalayas,
     scrape_techny,
     scrape_workable,
+    scrape_alion,
 )
 from alert import send_email
 from filter import filter_jobs, filter_jobs_by_regex, filter_jobs_by_language
@@ -47,6 +48,7 @@ ENABLE_BAYT = os.getenv("bayt", "").lower() == "true"
 ENABLE_INDEED = os.getenv("indeed", "").lower() == "true"
 ENABLE_TECHNY = os.getenv("techny", "").lower() == "true"
 ENABLE_WORKABLE = os.getenv("workable", "").lower() == "true"
+ENABLE_ALION = os.getenv("alion", "").lower() == "true"
 
 with open("system_instruction.md", "r") as f:
     SYSTEM_INSTRUCTIONS = f.read()
@@ -63,7 +65,7 @@ def main():
 
     scraper_tasks = []
 
-    hours_old = 2
+    hours_old = 99999
     if ENABLE_LINKEDIN:
         previous_linkedin_scrape = database.get_last_website_scrape("linkedin")
         if database.start_website_scrape("linkedin", minutes=10):
@@ -103,6 +105,15 @@ def main():
                 previous_workable_scrape, timedelta(hours=hours_old)
             )
             scraper_tasks.append((scrape_workable, (jobs, workable_scrape_from)))
+
+    alion_scrape_from = None
+    if ENABLE_ALION:
+        previous_alion_scrape = database.get_last_website_scrape("alion")
+        if database.start_website_scrape("alion", hours=2):
+            alion_scrape_from = utils.get_scrape_from(
+                previous_alion_scrape, timedelta(hours=hours_old)
+            )
+            scraper_tasks.append((scrape_alion, (jobs, alion_scrape_from)))
 
     if ENABLE_INDEED:
         previous_indeed_scrape = database.get_last_website_scrape("indeed")
@@ -159,7 +170,9 @@ def main():
         print(f"{"="*40}\n" * 5)
         print(f"Total jobs to scrape details for {len(company_filtered_jobs)}")
         print(f"{"="*40}\n" * 5)
-        jobs_with_description = scrape_details(company_filtered_jobs)
+        jobs_with_description = scrape_details(
+            company_filtered_jobs, alion_scrape_from=alion_scrape_from
+        )
         # log how many jobs where dropped by next line
         missing_after_db = int(company_filtered_jobs["description"].isna().sum())
 
