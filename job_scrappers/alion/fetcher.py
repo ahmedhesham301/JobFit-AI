@@ -2,7 +2,7 @@ import logging
 from urllib.parse import urlencode
 
 from patchright.sync_api import Page, TimeoutError as BrowserTimeout
-from scrapling.fetchers import StealthyFetcher, StealthySession
+from scrapling.fetchers import StealthySession
 
 from ..data import COUNTRY_MAP
 
@@ -77,18 +77,41 @@ def scroll_page(page: Page):
 
 
 def fetch_jobs_page(url, session=None):
-    browser = session if session is not None else StealthyFetcher
+    if session is None:
+        with search_session() as browser:
+            return fetch_jobs_page(url, browser)
+
+    # Don't spend the rendering timeout looking for cards on an error page.
+    # A successful verification navigates the main frame again.
+    status = None
+
+    def monitor(page):
+        def on_response(response):
+            nonlocal status
+            if response.request.is_navigation_request() and response.frame == page.main_frame:
+                status = response.status
+
+        page.on("response", on_response)
+
     # Scrapling logs page_action exceptions and still returns the document.
     # Avoid accepting unfiltered cards if the callback failed.
     ready = False
 
     def collect(page):
         nonlocal ready
-        ready = scroll_page(page)
+        if status in (None, 200):
+            ready = scroll_page(page)
 
-    response = browser.fetch(
-        url, page_action=collect, headless=True, network_idle=False, retries=1
-    )
+    response = session.fetch(url, page_setup=monitor, page_action=collect)
+    # Scrapling polls for challenges even on normal pages. Only enable it
+    # for a confirmed challenge, reusing this browser for subsequent roles.
+    if response.status == 403 and response.headers.get("cf-mitigated") == "challenge":
+        logging.warning("Alion requested Cloudflare verification for %s", url)
+        response = session.fetch(
+            url, page_setup=monitor, page_action=collect, solve_cloudflare=True, timeout=60000
+        )
+        if response.status == 403:
+            logging.warning("Alion is still blocked after Cloudflare verification for %s", url)
     if response.status == 200 and not ready:
         raise RuntimeError("Alion returned an unconfirmed search result")
     return response

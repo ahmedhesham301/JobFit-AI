@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 from urllib.parse import parse_qs, urlsplit
 
 from curl_cffi.requests.exceptions import Timeout
@@ -9,7 +9,7 @@ from patchright.sync_api import TimeoutError as BrowserTimeout
 from scrapling.engines.toolbelt.custom import Response
 
 from job_scrappers.alion import scrape_job_details, scrape_jobs
-from job_scrappers.alion.fetcher import build_search_url, scroll_page
+from job_scrappers.alion.fetcher import build_search_url, fetch_jobs_page, scroll_page
 from job_scrappers.alion.parser import parse_job_cards, parse_job_details
 from job_scrappers.data import create_df
 from job_scrappers.main import scrape_details
@@ -143,6 +143,48 @@ class AlionTests(unittest.TestCase):
         with self.assertLogs(level="WARNING"):
             self.assertFalse(scroll_page(browser))
 
+    @patch("job_scrappers.alion.fetcher.scroll_page", return_value=True)
+    def test_cloudflare_retry_uses_same_browser_and_scrolls_only_after_verification(self, scroll):
+        challenge = page("Just a moment...", 403)
+        challenge.headers["cf-mitigated"] = "challenge"
+        verified = search(("first", "now"))
+        # Scrapling retains the initial headers even after a successful navigation.
+        verified.headers["cf-mitigated"] = "challenge"
+        session = Mock()
+        tab = Mock()
+
+        def fetch(url, page_setup, page_action, solve_cloudflare=False, **kwargs):
+            page_setup(tab)
+            on_response = tab.on.call_args.args[1]
+            on_response(Mock(status=403, frame=tab.main_frame))
+            if solve_cloudflare:
+                on_response(Mock(status=200, frame=tab.main_frame))
+            on_response(Mock(status=200, frame=Mock()))  # verification iframe
+            page_action(tab)
+            return verified if solve_cloudflare else challenge
+
+        session.fetch.side_effect = fetch
+        url = build_search_url("junior devops engineer", "egypt")
+        with self.assertLogs(level="WARNING"):
+            self.assertIs(fetch_jobs_page(url, session), verified)
+        self.assertEqual(session.fetch.call_count, 2)
+        self.assertEqual([c.args[0] for c in session.fetch.call_args_list], [url, url])
+        scroll.assert_called_once_with(tab)
+
+    @patch("job_scrappers.alion.fetcher.StealthySession")
+    def test_unresolved_challenge_stops_after_one_retry(self, browser):
+        challenge = page("Just a moment...", 403)
+        challenge.headers["cf-mitigated"] = "challenge"
+        session = browser.return_value.__enter__.return_value
+        session.fetch.return_value = challenge
+        with self.assertLogs(level="WARNING") as logs:
+            jobs = scrape_jobs("devops", "egypt", 7200, False)
+        self.assertTrue(jobs.attrs["stop_scraping"])
+        self.assertIn("still blocked", " ".join(logs.output))
+        self.assertEqual(session.fetch.call_count, 2)
+        browser.assert_called_once()
+        browser.return_value.__exit__.assert_called_once()
+
     @patch("job_scrappers.alion.fetcher.fetch_job_page")
     @patch("job_scrappers.alion.fetcher.fetch_jobs_page")
     def test_lookback_after_scrolling(self, fetch, detail):
@@ -203,9 +245,61 @@ class AlionTests(unittest.TestCase):
         self.assertEqual(result.loc["other", "description"], "Other site")
         self.assertEqual(result.loc["ok", "description"], "Fetched")
         self.assertTrue(result.description.isna().loc["error"])
-        self.assertEqual(fetch.call_count, 4)
-        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(fetch.call_count, 11)
+        self.assertEqual(sleep.call_args_list, [call(4)] * 10)
         self.assertEqual(len({id(call.args[1]) for call in fetch.call_args_list}), 1)
+
+    @patch("job_scrappers.alion.alion.time.sleep")
+    @patch("job_scrappers.alion.fetcher.fetch_job_page")
+    def test_description_cooldown_carries_over_to_next_job(self, fetch, sleep):
+        jobs = parse_job_cards(search(("limited", ""), ("second", ""), ("third", "")))
+        limited = page("busy", 429)
+        limited.headers["retry-after"] = "45"
+        done = page("<div data-job-description>Done</div>")
+        fetch.side_effect = [page("busy", 429)] * 9 + [limited, done, done]
+        with self.assertLogs(level="WARNING"):
+            result = scrape_job_details(jobs)
+        self.assertTrue(result.description.isna().iloc[0])
+        self.assertEqual(result.description.iloc[1:].tolist(), ["Done", "Done"])
+        self.assertEqual(
+            [request.args[0] for request in fetch.call_args_list],
+            [jobs.job_url[0]] * 10 + jobs.job_url[1:].tolist(),
+        )
+        self.assertEqual(
+            sleep.call_args_list, [call(8), call(16)] + [call(32)] * 7 + [call(45), call(4)]
+        )
+
+    @patch("job_scrappers.alion.alion.time.sleep")
+    @patch("job_scrappers.alion.fetcher.fetch_job_page")
+    def test_success_resets_description_attempts_and_backoff(self, fetch, sleep):
+        jobs = parse_job_cards(search(("first", ""), ("second", "")))
+        done = page("<div data-job-description>Done</div>")
+        fetch.side_effect = ([page("busy", 429)] * 9 + [done]) * 2
+        with self.assertLogs(level="WARNING"):
+            result = scrape_job_details(jobs)
+        self.assertEqual(result.description.tolist(), ["Done", "Done"])
+        self.assertEqual(fetch.call_count, 20)
+        delays = [call(8), call(16)] + [call(32)] * 7
+        self.assertEqual(sleep.call_args_list, delays + [call(4)] + delays)
+
+    @patch("job_scrappers.alion.alion.time.sleep")
+    @patch("job_scrappers.alion.fetcher.fetch_job_page")
+    @patch("job_scrappers.alion.fetcher.fetch_jobs_page")
+    def test_search_and_description_attempt_limits(self, search_page, detail, sleep):
+        search_page.return_value = page("busy", 429)
+        with self.assertLogs(level="WARNING"):
+            self.assertTrue(scrape_jobs("qa", "egypt", 7200).empty)
+        self.assertEqual(search_page.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+        detail.assert_not_called()
+
+        sleep.reset_mock()
+        detail.return_value = page("busy", 503)
+        with self.assertLogs(level="WARNING"):
+            result = scrape_job_details(parse_job_cards(search(("last", ""))))
+        self.assertTrue(result.description.isna().all())
+        self.assertEqual(detail.call_count, 10)
+        self.assertEqual(sleep.call_args_list, [call(4)] * 9)
 
     @patch("job_scrappers.alion.alion.time.sleep")
     @patch("job_scrappers.alion.fetcher.fetch_job_page")
@@ -216,7 +310,7 @@ class AlionTests(unittest.TestCase):
         with self.assertLogs(level="WARNING"):
             jobs = scrape_jobs("qa", "egypt", 7200)
         self.assertEqual(jobs.description.tolist(), ["Done"])
-        self.assertEqual(sleep.call_count, 2)
+        self.assertEqual(sleep.call_args_list, [call(1), call(8)])
         search_page.side_effect = [page("missing", 404)]
         with self.assertLogs(level="WARNING"):
             jobs = scrape_jobs("qa", "egypt", 7200)
