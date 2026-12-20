@@ -7,3 +7,4 @@ rich==15.0.0
 httpx==0.28.1
 RapidFuzz==4.0.1
 beautifulsoup4==4.15.0
+clean-text[gpl]==0.7.1

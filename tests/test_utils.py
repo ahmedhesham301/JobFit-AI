@@ -1,32 +1,32 @@
 import unittest
 
 import vars
-from utils import clean_description
+from utils import clean_text
 
 
 class CleanDescriptionTests(unittest.TestCase):
     def test_escaped_plus_still_triggers_experience_blocker(self):
-        description = clean_description(r"5\+ years of experience")
+        description = clean_text(r"5\+ years of experience")
         self.assertRegex(description, vars.blocked_descriptions_regex)
 
     def test_escaped_slash_still_matches_ci_cd_keyword(self):
-        description = clean_description(r"<p>CI\/CD</p>")
+        description = clean_text(r"<p>CI\/CD</p>")
         self.assertRegex(description, vars.positive_keywords_regex)
 
     def test_preserves_source_credits(self):
         text = "Open role. Originally posted on Himalayas"
-        self.assertEqual(clean_description(text), text.lower())
+        self.assertEqual(clean_text(text), text.lower())
 
     def test_spaces_before_punctuation(self):
         description = "<b>Cloud</b> , Linux ; Python : version 3.14 . Ready ? Yes !"
         self.assertEqual(
-            clean_description(description), "cloud, linux; python: version 3.14. ready? yes!"
+            clean_text(description), "cloud, linux; python: version 3.14. ready? yes!"
         )
 
     def test_joined_sentences_and_technical_terms(self):
         description = "Apply?Click here!Read more.Encouraging Node.js, .NET and CI/CD."
         self.assertEqual(
-            clean_description(description),
+            clean_text(description),
             "apply? click here! read more. encouraging node.js, .net and ci/cd.",
         )
 
@@ -37,15 +37,15 @@ class CleanDescriptionTests(unittest.TestCase):
             ("UAE.Together", "uae. together"),
         ):
             with self.subTest(text=text):
-                self.assertEqual(clean_description(text), expected)
+                self.assertEqual(clean_text(text), expected)
 
     def test_preserves_abbreviations_and_product_names(self):
         text = "B.Sc. STAAD.Pro Harmoni.AI"
-        self.assertEqual(clean_description(text), text.lower())
+        self.assertEqual(clean_text(text), text.lower())
 
     def test_preserves_punctuation_in_links_and_email_addresses(self):
         text = "Visit https://example.com/Jobs?Category=IT or email Jane.Smith@example.com."
-        self.assertEqual(clean_description(text), text.lower())
+        self.assertEqual(clean_text(text), text.lower())
 
     def test_preserves_repeated_paragraphs(self):
         block = (
@@ -53,7 +53,7 @@ class CleanDescriptionTests(unittest.TestCase):
             "Analyze BGP, OSPF/IS-IS, QoS and service-forwarding behavior."
         )
         text = f"<p>{block}</p><p>{block}</p>"
-        self.assertEqual(clean_description(text), f"{block} {block}".lower())
+        self.assertEqual(clean_text(text), f"{block} {block}".lower())
 
 
 class ExperienceBlockerTests(unittest.TestCase):
@@ -64,7 +64,7 @@ class ExperienceBlockerTests(unittest.TestCase):
             "Looking for 5+ years in DevOps",
         ):
             with self.subTest(text=text):
-                self.assertRegex(clean_description(text), vars.blocked_descriptions_regex)
+                self.assertRegex(clean_text(text), vars.blocked_descriptions_regex)
 
     def test_standalone_or_still_allows_alternatives(self):
         for text in (
@@ -73,4 +73,4 @@ class ExperienceBlockerTests(unittest.TestCase):
             "A degree or 5+ years in DevOps",
         ):
             with self.subTest(text=text):
-                self.assertNotRegex(clean_description(text), vars.blocked_descriptions_regex)
+                self.assertNotRegex(clean_text(text), vars.blocked_descriptions_regex)

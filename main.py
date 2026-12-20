@@ -65,7 +65,7 @@ def main():
 
     scraper_tasks = []
 
-    hours_old = 99999
+    hours_old = 2
     if ENABLE_LINKEDIN:
         previous_linkedin_scrape = database.get_last_website_scrape("linkedin")
         if database.start_website_scrape("linkedin", minutes=10):
@@ -153,6 +153,10 @@ def main():
         all_jobs = all_jobs.drop_duplicates(subset=["job_url"], ignore_index=True)
         s.jobs_no_duplicates = len(all_jobs)
 
+        all_jobs["title"] = all_jobs["title"].apply(
+            utils.clean_text
+        )
+
         title_filtered_jobs, remaining = filter_jobs_by_regex(
             all_jobs, "title", vars.blocked_titles_regex
         )
@@ -180,7 +184,7 @@ def main():
         jobs_with_description = jobs_with_description.dropna(subset=["description"])
         jobs_with_description["description"] = jobs_with_description[
             "description"
-        ].apply(utils.clean_description)
+        ].apply(utils.clean_text)
 
         s.jobs_no_description = missing_before_db
         s.descriptions_from_db = missing_before_db - missing_after_db
