@@ -80,10 +80,12 @@ class AlionTests(unittest.TestCase):
     @patch("job_scrappers.alion.fetcher.fetch_job_page")
     def test_saved_details(self, fetch):
         fetch.return_value = page((FIXTURES / "details.html").read_bytes())
+        self.assertNotIn("company_name", parse_job_details(fetch.return_value))
         jobs = parse_job_cards(search(("klivvr-devops-engineer", "Listed since Jan 2026")))
+        jobs.loc[0, "company_name"] = "Listing company"
         job = scrape_job_details(jobs).iloc[0]
         self.assertEqual(job.title, "DevOps Engineer")
-        self.assertEqual(job.company_name, "Klivvr")
+        self.assertEqual(job.company_name, "Listing company")
         self.assertEqual(job.company_url, "https://alion.io/company/klivvr")
         self.assertEqual(job.location, "Cairo, Egypt")
         self.assertEqual(job.job_type, "FULL_TIME")

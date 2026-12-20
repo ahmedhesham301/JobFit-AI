@@ -157,6 +157,10 @@ def main():
             utils.clean_text
         )
 
+        all_jobs["company_name"] = all_jobs["company_name"].apply(
+            utils.clean_text
+        )
+
         title_filtered_jobs, remaining = filter_jobs_by_regex(
             all_jobs, "title", vars.blocked_titles_regex
         )

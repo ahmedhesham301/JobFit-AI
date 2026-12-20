@@ -134,7 +134,6 @@ def parse_job_details(page):
             continue
         employer = posting.get("hiringOrganization")
         if isinstance(employer, dict):
-            details["company_name"] = _strings(employer.get("name"))
             details["company_url"] = _url(employer.get("url"), "company")
         details.update(
             title=_strings(posting.get("title")),
