@@ -1,5 +1,4 @@
 import concurrent.futures
-from functools import partial
 import pandas as pd
 from .linkedin.linkedin import scrape_job_details as scrape_linkedin_details
 from .wuzzuf.wuzzuf import scrape_job_details as scrape_wuzzuf_details
@@ -26,7 +25,7 @@ def scrape_details(jobs: pd.DataFrame, *, alion_scrape_from=None):
         (scrape_bayt_details, bayt_df),
         (scrape_techny_details, techny_df),
         (scrape_workable_details, workable_df),
-        (partial(scrape_alion_details, scrape_from=alion_scrape_from), alion_df),
+        (scrape_alion_details, alion_df),
     ]
 
     dfs = [other_df]

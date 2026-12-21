@@ -2,6 +2,7 @@ import hashlib
 from datetime import datetime, timedelta, timezone
 from math import ceil
 from cleantext import clean
+from rapidfuzz import fuzz
 
 from bs4 import BeautifulSoup
 
@@ -19,6 +20,13 @@ def website_name(site):
     return {"linkedin": "LinkedIn", "wuzzuf": "WUZZUF"}.get(
         site.lower(), site.capitalize()
     )
+
+def compare_descriptions(job_description, db_descriptions):
+    for d in db_descriptions:
+        similarity = fuzz.ratio(job_description, d)
+        if similarity >= 99:
+            return d
+    return None
 
 
 def get_scrape_from(previous_scrape, delta: timedelta):

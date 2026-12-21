@@ -18,6 +18,12 @@ class Stats:
         self.cache_hits = 0
         self.total_jobs_rated = 0
 
+    def record_description_counts(self, missing_before_db, missing_after_db, missing_after_scrape):
+        self.jobs_no_description = missing_before_db
+        self.descriptions_from_db = missing_before_db - missing_after_db
+        self.descriptions_scraped = missing_after_db - missing_after_scrape
+        self.jobs_dropped_no_description = missing_after_scrape
+
     def format_summary(self):
         jobs_remaining = (
             self.jobs_no_duplicates

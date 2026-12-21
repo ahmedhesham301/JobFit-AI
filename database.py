@@ -3,8 +3,9 @@ import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
-
+from pypika import Query, Table, Parameter
 import pandas as pd
+
 
 from utils import hash_text
 
@@ -599,6 +600,28 @@ def get_descriptions(jobs: pd.DataFrame):
             ).fetchone()
             if res and res[0] is not None:
                 jobs.at[row.Index, "description"] = res[0]
+
+
+def get_similar_jobs(title, company_name):
+    jobs = Table("jobs").as_("j")
+    descriptions = Table("descriptions").as_("d")
+
+    query = (
+        Query.from_(jobs)
+        .join(descriptions)
+        .on(descriptions.id == jobs.description_id)
+        .select(descriptions.description)
+        .where(jobs.title == Parameter("?"))
+    )
+    args = [title]
+    if company_name:
+        query = query.where(jobs.company == Parameter("?"))
+        args.append(company_name)
+
+    with connect() as conn:
+        res = conn.execute(query.get_sql(), args).fetchall()
+
+    return [row[0] for row in res]
 
 
 initialize_database()
