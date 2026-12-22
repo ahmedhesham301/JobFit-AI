@@ -80,6 +80,7 @@ main_page_scrappers = {
 def scrape_main(
     jobs,
     hours_old,
+    concurrency
 ) -> pd.DataFrame:
     scraper_tasks = []
     all_jobs = create_df()
@@ -103,7 +104,7 @@ def scrape_main(
 
     if scraper_tasks:
         with concurrent.futures.ThreadPoolExecutor(
-            max_workers=4
+            max_workers=concurrency
         ) as executor:
             future_to_name = {
                 executor.submit(fn, *args): fn.__name__ for fn, args in scraper_tasks

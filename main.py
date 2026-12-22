@@ -39,13 +39,15 @@ with open("cv.txt", "r") as f:
 
 
 def main():
+    concurrency = int(os.getenv("concurrency", 2))
+
     run_started_at = datetime.now(timezone.utc)
     database.start_scrape_run(run_started_at)
     t = datetime.now()
     good_fit_jobs = []
     hours_old = 2
 
-    all_jobs = scrape.scrape_main(jobs, hours_old)
+    all_jobs = scrape.scrape_main(jobs, hours_old, concurrency)
 
     s.jobs_scraped_total = len(all_jobs)
     s.scraping_time = datetime.now() - t
@@ -58,7 +60,7 @@ def main():
     print(f"{"="*40}\n" * 5)
     print(f"Total jobs to scrape details for {missing_after_db}")
     print(f"{"="*40}\n" * 5)
-    jobs_with_description = scrape_details(cleaned_jobs)
+    jobs_with_description = scrape_details(cleaned_jobs, concurrency)
     missing_after_scrape = int(jobs_with_description["description"].isna().sum())
     s.record_description_counts(missing_before_db, missing_after_db, missing_after_scrape)
     cleaned_jobs_with_descriptions = clean.post_description_scrape_clean(jobs_with_description, s)

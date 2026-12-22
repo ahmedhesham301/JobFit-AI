@@ -8,7 +8,7 @@ from .workable import scrape_job_details as scrape_workable_details
 from .alion import scrape_job_details as scrape_alion_details
 
 
-def scrape_details(jobs: pd.DataFrame, *, alion_scrape_from=None):
+def scrape_details(jobs: pd.DataFrame, concurrency, *, alion_scrape_from=None):
     linkedin_df = jobs[jobs["site"] == "linkedin"]
     wuzzuf_df = jobs[jobs["site"] == "wuzzuf"]
     bayt_df = jobs[jobs["site"] == "bayt"]
@@ -16,7 +16,9 @@ def scrape_details(jobs: pd.DataFrame, *, alion_scrape_from=None):
     workable_df = jobs[jobs["site"] == "workable"]
     alion_df = jobs[jobs["site"] == "alion"]
     other_df = jobs[
-        ~jobs["site"].isin(["linkedin", "wuzzuf", "bayt", "techny", "workable", "alion"])
+        ~jobs["site"].isin(
+            ["linkedin", "wuzzuf", "bayt", "techny", "workable", "alion"]
+        )
     ]
 
     tasks = [
@@ -32,7 +34,7 @@ def scrape_details(jobs: pd.DataFrame, *, alion_scrape_from=None):
     active_tasks = [(fn, df) for fn, df in tasks if not df.empty]
     if active_tasks:
         with concurrent.futures.ThreadPoolExecutor(
-            max_workers=len(active_tasks)
+            max_workers=concurrency
         ) as executor:
             futures = [executor.submit(fn, df) for fn, df in active_tasks]
             for future in concurrent.futures.as_completed(futures):
