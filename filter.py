@@ -6,7 +6,7 @@ import json
 import sqlite3
 from google.genai.errors import ServerError, ClientError
 from httpx import RemoteProtocolError
-import database
+from database import database
 from stats import s
 import os
 from lingua import LanguageDetectorBuilder

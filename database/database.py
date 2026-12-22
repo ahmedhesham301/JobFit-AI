@@ -10,9 +10,6 @@ import pandas as pd
 from utils import hash_text
 
 data_path = os.getenv("data_path") or "data.db"
-# Bump these when changing the evaluation instructions or profile interpretation.
-PROMPT_VERSION = 7
-CANDIDATE_PROFILE_VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS scrape_runs (
@@ -44,8 +41,7 @@ CREATE TABLE IF NOT EXISTS evaluations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
 
     -- Hash of everything that affects the AI evaluation:
-    -- title + description_hash + location/country + remote metadata
-    -- + prompt version + candidate profile version
+    -- description + cv + prompt
     evaluation_hash TEXT UNIQUE NOT NULL,
 
     description_id INTEGER NOT NULL,
@@ -164,11 +160,6 @@ CREATE TABLE IF NOT EXISTS evaluations (
 
     growth_potential_score INTEGER NOT NULL
         CHECK (growth_potential_score BETWEEN 0 AND 15),
-
-    -- Lets you invalidate old cached evaluations when
-    -- you change your prompt or candidate profile
-    prompt_version INTEGER NOT NULL DEFAULT 1,
-    candidate_profile_version INTEGER NOT NULL DEFAULT 1,
 
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -388,7 +379,7 @@ def _nullable(value):
 
 
 def get_evaluation_hash(job, system_instruction, cv):
-    """Key the cache by job context, profile contents, and evaluation versions."""
+    """Key the cache by job context, system instructions, and cv."""
     context = {
         "description_hash": hash_text(job["description"]),
         "prompt_hash": hash_text(system_instruction),
@@ -536,8 +527,6 @@ def insert_evaluation(evaluation_hash, description_id, evaluation):
         "work_authorization",
         "visa_sponsorship",
         *(f"{field}_score" for field in SCORE_FIELDS),
-        "prompt_version",
-        "candidate_profile_version",
     ]
     values = (
         evaluation_hash,
@@ -554,8 +543,6 @@ def insert_evaluation(evaluation_hash, description_id, evaluation):
         evaluation["work_authorization"],
         evaluation["visa_sponsorship"],
         *(scores[field] for field in SCORE_FIELDS),
-        PROMPT_VERSION,
-        CANDIDATE_PROFILE_VERSION,
     )
     with connect() as conn:
         conn.execute(

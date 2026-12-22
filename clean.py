@@ -1,5 +1,5 @@
 import stats
-import database
+from database import database
 from filter import filter_jobs_by_regex, filter_jobs_by_language
 import utils
 import pandas as pd

@@ -9,7 +9,7 @@ from jobs import (
     scrape_alion,
 )
 import os
-import database
+from database import database
 import utils
 from datetime import timedelta
 import concurrent.futures
@@ -103,7 +103,7 @@ def scrape_main(
 
     if scraper_tasks:
         with concurrent.futures.ThreadPoolExecutor(
-            max_workers=len(scraper_tasks)
+            max_workers=4
         ) as executor:
             future_to_name = {
                 executor.submit(fn, *args): fn.__name__ for fn, args in scraper_tasks

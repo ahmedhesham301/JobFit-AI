@@ -13,9 +13,7 @@ from datetime import datetime, timezone
 import concurrent.futures
 from jobs_to_search import jobs
 from math import ceil
-import vars
-import database
-import utils
+from database import database
 from ai import JobEvaluatorCache
 from job_scrappers.main import scrape_details
 import scrape
